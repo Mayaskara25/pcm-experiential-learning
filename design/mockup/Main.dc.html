@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PCM thermal simulator</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.th-light{--bg:#eceff2;--panel:#ffffff;--panel2:#f6f7f9;--line:#d6dbe1;--line2:#e6e9ed;--text:#14181d;--text2:#39424d;--muted:#5a6573;--accent:#0a62bd;--accentText:#ffffff;--seg:#e9ecf0;--segOn:#ffffff;--segSh:0 1px 2px rgba(20,24,29,.14);--view:#f2f4f7;--sel:#e3edf9;--ok:#1e7a3c;--tm:#a8650b;--lat:#c98a00;--c-base:#d4490f;--c-pure:#0a62bd;--c-gr:#1d2228;--m-al:#9ba6b4;--m-pcm:#86b8e3;--m-chip:#e3995f;--m-board:#c7cdd5;--m-air:#f7f8fa;--m-gap:#e3e7ec;--s-al:#c4cbd4;--s-chip:#d9b89a;--s-board:#dde1e6;--s-pcm:#eef1f4}
+.th-dark{--bg:#0f1216;--panel:#171b21;--panel2:#13161b;--line:#2b323c;--line2:#222830;--text:#e6e9ed;--text2:#c3c9d1;--muted:#97a2b0;--accent:#6aaee8;--accentText:#0b1520;--seg:#101318;--segOn:#272e38;--segSh:none;--view:#11141a;--sel:#1f2b38;--ok:#86d29f;--tm:#e0b25a;--lat:#e7bd4f;--c-base:#ef8f52;--c-pure:#6aaee8;--c-gr:#dfe3e8;--m-al:#7d8797;--m-pcm:#2f6a98;--m-chip:#c27b40;--m-board:#3a404a;--m-air:#181c22;--m-gap:#232932;--s-al:#3a414c;--s-chip:#6b4d31;--s-board:#272c34;--s-pcm:#1c2128}
+a{color:var(--accent)}a:hover{text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+input[type=range]{accent-color:var(--accent);width:100%}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+</style>
+</helmet>
+<div class="{{ themeClass }}" style="min-height: 100vh; background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 13px; display: flex; flex-direction: column">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line)">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="4" fill="none" stroke="var(--text)" stroke-width="1.5"></rect><path d="M5 17 C 8 7, 16 7, 19 17" fill="none" stroke="var(--c-base)" stroke-width="2"></path><path d="M4 19 H20" stroke="var(--accent)" stroke-width="2"></path></svg>
+<div style="font-weight: 700; font-size: 15px">PCM·Sim</div>
+<div style="color: var(--muted); border-left: 1px solid var(--line); padding-left: 10px">Transient thermal · PCM heat sink</div>
+</div>
+<nav aria-label="Main menu" style="display: flex; flex-wrap: wrap; gap: 2px">
+<button style="background: none; border: 0; color: var(--text2); padding: 8px 10px; border-radius: 4px">File</button>
+<button style="background: none; border: 0; color: var(--text2); padding: 8px 10px; border-radius: 4px">Setup</button>
+<button style="background: none; border: 0; color: var(--text2); padding: 8px 10px; border-radius: 4px">Solve</button>
+<button style="background: none; border: 0; color: var(--text2); padding: 8px 10px; border-radius: 4px">Results</button>
+<button style="background: none; border: 0; color: var(--text2); padding: 8px 10px; border-radius: 4px">Export</button>
+</nav>
+<div style="flex: 1 1 auto"></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<span style="font-size: 12px; color: var(--muted)">Mockup · illustrative data</span>
+<span style="display: flex; align-items: center; gap: 6px; color: var(--text2); font-size: 12px"><svg width="8" height="8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="var(--ok)"></circle></svg>Solved · 600 s · 3 cases</span>
+<button onClick="{{ toggleTheme }}" aria-label="{{ themeLabel }}" style="width: 40px; height: 40px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="none" stroke="var(--text)" stroke-width="1.5"></path></svg></sc-if>
+<sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="var(--text)" stroke-width="1.5"></circle><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3" stroke="var(--text)" stroke-width="1.5"></path></svg></sc-if>
+</button>
+<button onClick="{{ restart }}" style="display: flex; align-items: center; gap: 8px; background: var(--accent); color: var(--accentText); border: 0; font-weight: 600; padding: 0 16px; border-radius: 6px; min-height: 40px"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1 L11 6 L2 11 Z" fill="currentColor"></path></svg>Run simulation</button>
+</div>
+</header>
+
+<main style="display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; align-items: flex-start">
+
+<aside aria-label="Project tree" style="flex: 1 1 220px; max-width: 260px; min-width: 200px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 6px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0 8px 6px">Project</div>
+<sc-for list="{{ tree }}" as="g" hint-placeholder-count="6">
+<div style="padding: 4px 0">
+<div style="display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-weight: 600"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3 L5 7 L8 3" fill="none" stroke="var(--muted)" stroke-width="1.5"></path></svg>{{ g.name }}</div>
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="2">
+<button onClick="{{ it.pick }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; border: 0; padding: 7px 8px 7px 26px; border-radius: 4px; font-size: 13px; background: {{ it.bg }}; color: {{ it.fg }}"><span>{{ it.label }}</span><span class="mono" style="font-size: 11px; color: var(--muted)">{{ it.meta }}</span></button>
+</sc-for>
+</div>
+</sc-for>
+</aside>
+
+<section aria-label="Viewport" style="flex: 999 1 560px; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px">
+<div role="group" aria-label="Case" style="display: flex; flex-wrap: wrap; gap: 2px; background: var(--seg); border-radius: 6px; padding: 3px">
+<sc-for list="{{ caseTabs }}" as="ct" hint-placeholder-count="3">
+<button onClick="{{ ct.pick }}" aria-pressed="{{ ct.pressed }}" style="display: flex; align-items: center; gap: 8px; border: 0; padding: 0 12px; border-radius: 4px; font-size: 13px; font-weight: 500; min-height: 34px; background: {{ ct.bg }}; color: {{ ct.fg }}; box-shadow: {{ ct.sh }}"><svg width="8" height="8" aria-hidden="true"><circle cx="4" cy="4" r="4" style="fill: {{ ct.color }}"></circle></svg>{{ ct.name }}</button>
+</sc-for>
+</div>
+<div role="group" aria-label="Result view" style="display: flex; flex-wrap: wrap; gap: 2px; background: var(--seg); border-radius: 6px; padding: 3px">
+<sc-for list="{{ viewTabs }}" as="vt" hint-placeholder-count="5">
+<button onClick="{{ vt.pick }}" aria-pressed="{{ vt.pressed }}" style="border: 0; padding: 0 12px; border-radius: 4px; font-size: 13px; font-weight: 500; min-height: 34px; background: {{ vt.bg }}; color: {{ vt.fg }}; box-shadow: {{ vt.sh }}">{{ vt.name }}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="position: relative; background: var(--view); border: 1px solid var(--line2); border-radius: 4px; padding: 36px 20px 18px; overflow: hidden">
+<div style="position: absolute; top: 10px; left: 14px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text2)"><span style="font-weight: 600; color: var(--text)">{{ fieldTitle }}</span><span>{{ caseLine }}</span></div>
+<div class="mono" style="position: absolute; top: 10px; right: 14px; font-size: 12px">t = {{ timeText }}</div>
+
+<sc-if value="{{ showGrid }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(48, minmax(0, 1fr)); gap: {{ gridGap }}; background: var(--m-gap); max-width: 900px; margin: 0 auto">
+<sc-for list="{{ cells }}" as="c" hint-placeholder-count="48">
+<div style="aspect-ratio: 1; background: {{ c.bg }}"></div>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-size: 11px; color: var(--muted)"><span>Top: PCM enclosure with aluminium fins</span><span>Bottom: chip (heat source) on board</span><span>Walls: convection h = 25 W/m²K</span></div>
+</sc-if>
+
+<sc-if value="{{ show3d }}" hint-placeholder-val="{{ false }}">
+<div onPointerDown="{{ dragStart }}" onPointerMove="{{ dragMove }}" onPointerUp="{{ dragEnd }}" onPointerLeave="{{ dragEnd }}" style="height: 430px; perspective: 1500px; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; user-select: none">
+<div style="position: relative; width: 520px; height: 250px; transform-style: preserve-3d; transform: rotateX({{ rx }}deg) rotateY({{ ry }}deg)">
+<div style="position: absolute; left: 0; top: 0; width: 520px; height: 220px; transform: rotateX(90deg) translateZ(-170px); background: radial-gradient(closest-side, rgba(0,0,0,0.22), rgba(0,0,0,0)); pointer-events: none"></div>
+<div style="position: absolute; left: 0; top: 0; width: 520px; height: 250px; transform: translateZ(110px); display: grid; grid-template-columns: repeat(23, minmax(0, 1fr)); grid-template-rows: repeat(11, minmax(0, 1fr)); outline: 1px solid rgba(0,0,0,0.25)">
+<sc-for list="{{ face }}" as="c" hint-placeholder-count="23"><div style="background: {{ c.bg }}"></div></sc-for>
+</div>
+<div style="position: absolute; left: 0; top: 0; width: 520px; height: 250px; transform: rotateY(180deg) translateZ(110px); display: grid; grid-template-columns: repeat(23, minmax(0, 1fr)); grid-template-rows: repeat(11, minmax(0, 1fr)); filter: brightness(0.8)">
+<sc-for list="{{ face }}" as="c" hint-placeholder-count="23"><div style="background: {{ c.bg }}"></div></sc-for>
+</div>
+<div style="position: absolute; left: 150px; top: 0; width: 220px; height: 250px; transform: rotateY(90deg) translateZ(260px); background: {{ sideR }}; filter: brightness(0.82); outline: 1px solid rgba(0,0,0,0.2)"></div>
+<div style="position: absolute; left: 150px; top: 0; width: 220px; height: 250px; transform: rotateY(-90deg) translateZ(260px); background: {{ sideL }}; filter: brightness(0.82); outline: 1px solid rgba(0,0,0,0.2)"></div>
+<div style="position: absolute; left: 0; top: 15px; width: 520px; height: 220px; transform: rotateX(90deg) translateZ(125px); background: {{ topG }}; filter: brightness(1.06); outline: 1px solid rgba(0,0,0,0.2)"></div>
+<div style="position: absolute; left: 0; top: 15px; width: 520px; height: 220px; transform: rotateX(-90deg) translateZ(125px); background: {{ botG }}; filter: brightness(0.7)"></div>
+<div style="position: absolute; left: 190px; top: 250px; width: 140px; height: 18px; transform-style: preserve-3d">
+<div style="position: absolute; inset: 0; transform: translateZ(60px); background: {{ chipBg }}; outline: 1px solid rgba(0,0,0,0.3)"></div>
+<div style="position: absolute; inset: 0; transform: rotateY(180deg) translateZ(60px); background: {{ chipBg }}; filter: brightness(0.75)"></div>
+<div style="position: absolute; left: 10px; top: 0; width: 120px; height: 18px; transform: rotateY(90deg) translateZ(70px); background: {{ chipBg }}; filter: brightness(0.8)"></div>
+<div style="position: absolute; left: 10px; top: 0; width: 120px; height: 18px; transform: rotateY(-90deg) translateZ(70px); background: {{ chipBg }}; filter: brightness(0.8)"></div>
+<div style="position: absolute; left: 0; top: -51px; width: 140px; height: 120px; transform: rotateX(-90deg) translateZ(9px); background: {{ chipBg }}; filter: brightness(0.6)"></div>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; font-size: 11px; color: var(--muted)">
+<button onClick="{{ rotL }}" aria-label="Rotate left" style="width: 36px; height: 36px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); color: var(--text)">◀</button>
+<span>Drag to rotate · front face is the 2D section, extruded for display</span>
+<button onClick="{{ rotR }}" aria-label="Rotate right" style="width: 36px; height: 36px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); color: var(--text)">▶</button>
+<button onClick="{{ toggleSpin }}" style="height: 36px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); color: var(--text)">{{ spinLabel }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ showCompare }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<sc-for list="{{ compare }}" as="p" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; font-size: 12px"><span style="font-weight: 600">{{ p.name }}</span><span class="mono" style="color: var(--text2)">chip {{ p.tc }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(24, minmax(0, 1fr))">
+<sc-for list="{{ p.cells }}" as="c" hint-placeholder-count="24"><div style="aspect-ratio: 1; background: {{ c.bg }}"></div></sc-for>
+</div>
+<div style="font-size: 11px; color: var(--muted)">Peak so far {{ p.peak }} · melted {{ p.melt }}</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<div style="display: flex; align-items: center; gap: 10px; max-width: 900px; margin: 14px auto 0">
+<span style="font-size: 11px; color: var(--muted); min-width: 90px">{{ barTitle }}</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<div style="height: 10px; border-radius: 2px; background: {{ barGrad }}"></div>
+<div class="mono" style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text2)"><sc-for list="{{ barLabels }}" as="bl" hint-placeholder-count="5"><span>{{ bl.t }}</span></sc-for></div>
+</div>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<button onClick="{{ togglePlay }}" aria-label="{{ playLabel }}" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="var(--text)"></rect><rect x="8.5" y="1" width="3.5" height="12" fill="var(--text)"></rect></svg></sc-if>
+<sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1 L13 7 L3 13 Z" fill="var(--text)"></path></svg></sc-if>
+</button>
+<label style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; color: var(--muted)">Time step · {{ frameText }}</span><input type="range" min="0" max="120" step="1" value="{{ frame }}" onChange="{{ onScrub }}"></label>
+<div class="mono" style="font-size: 12px; color: var(--text2); min-width: 160px">Chip {{ heatText }}</div>
+</div>
+</section>
+
+<aside aria-label="Properties" style="flex: 1 1 260px; max-width: 320px; min-width: 240px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted)">Material · {{ caseName }}</div>
+<div style="color: var(--text2)">{{ caseSub }}</div>
+<sc-for list="{{ props }}" as="p" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--line2); padding-bottom: 6px"><span style="color: var(--muted)">{{ p.k }}</span><span class="mono">{{ p.v }}</span></div>
+</sc-for>
+<label style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px"><span style="display: flex; justify-content: space-between"><span>Graphite filler (mass %)</span><span class="mono" style="color: var(--accent)">{{ phi }} %</span></span><input type="range" min="0" max="20" step="1" value="{{ phi }}" onChange="{{ onPhi }}"></label>
+<div style="font-size: 11px; color: var(--muted)">More filler: higher conductivity, less latent heat.</div>
+</div>
+<div style="background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted)">Workload · chip 40 W</div>
+<div role="group" aria-label="Workload" style="display: flex; gap: 2px; background: var(--seg); border-radius: 6px; padding: 3px">
+<sc-for list="{{ loads }}" as="w" hint-placeholder-count="2">
+<button onClick="{{ w.pick }}" aria-pressed="{{ w.pressed }}" style="flex: 1; border: 0; border-radius: 4px; min-height: 34px; background: {{ w.bg }}; color: {{ w.fg }}; box-shadow: {{ w.sh }}">{{ w.name }}</button>
+</sc-for>
+</div>
+<div style="font-size: 12px; color: var(--text2)">{{ loadNote }}</div>
+</div>
+<div style="background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted)">Results · all cases</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: 6px 8px; font-size: 12px">
+<span style="color: var(--muted)">Case</span><span style="color: var(--muted); text-align: right">Peak</span><span style="color: var(--muted); text-align: right">&gt; 60 °C</span>
+<sc-for list="{{ summary }}" as="s" hint-placeholder-count="3">
+<span style="display: flex; align-items: center; gap: 6px"><svg width="8" height="8" aria-hidden="true"><circle cx="4" cy="4" r="4" style="fill: {{ s.color }}"></circle></svg>{{ s.name }}</span><span class="mono" style="text-align: right">{{ s.peak }}</span><span class="mono" style="text-align: right">{{ s.over }}</span>
+</sc-for>
+</div>
+</div>
+</aside>
+</main>
+
+<section aria-label="Charts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; padding: 0 12px 16px">
+<div style="background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px"><span style="font-weight: 600">Chip temperature probe</span><span style="display: flex; gap: 10px; font-size: 11px; color: var(--text2)"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span style="display: flex; align-items: center; gap: 4px"><svg width="12" height="3" aria-hidden="true"><rect width="12" height="3" style="fill: {{ l.color }}"></rect></svg>{{ l.name }}</span></sc-for></span></div>
+<svg viewBox="0 0 300 120" preserveAspectRatio="none" style="width: 100%; height: 130px; display: block" role="img" aria-label="Chip temperature over time for each case">
+<line x1="0" y1="30" x2="300" y2="30" style="stroke: var(--line2)"></line><line x1="0" y1="60" x2="300" y2="60" style="stroke: var(--line2)"></line><line x1="0" y1="90" x2="300" y2="90" style="stroke: var(--line2)"></line>
+<line x1="0" y1="{{ tmY }}" x2="300" y2="{{ tmY }}" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" style="stroke: var(--tm)"></line>
+<sc-for list="{{ tLines }}" as="l" hint-placeholder-count="3"><polyline points="{{ l.pts }}" fill="none" stroke-width="2" vector-effect="non-scaling-stroke" style="stroke: {{ l.color }}"></polyline></sc-for>
+<line x1="{{ cursorX }}" y1="0" x2="{{ cursorX }}" y2="120" stroke-opacity="0.45" vector-effect="non-scaling-stroke" style="stroke: var(--text)"></line>
+</svg>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted)"><span>0 s</span><span>dashed: melting point 35 °C</span><span>600 s</span></div>
+</div>
+
+<div style="background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px"><span style="font-weight: 600">PCM liquid fraction</span><span style="font-size: 11px; color: var(--text2)">0 = solid · 1 = fully melted</span></div>
+<svg viewBox="0 0 300 120" preserveAspectRatio="none" style="width: 100%; height: 130px; display: block" role="img" aria-label="Liquid fraction over time">
+<line x1="0" y1="10" x2="300" y2="10" style="stroke: var(--line2)"></line><line x1="0" y1="60" x2="300" y2="60" style="stroke: var(--line2)"></line><line x1="0" y1="110" x2="300" y2="110" style="stroke: var(--line2)"></line>
+<sc-for list="{{ fLines }}" as="l" hint-placeholder-count="2"><polyline points="{{ l.pts }}" fill="none" stroke-width="2" vector-effect="non-scaling-stroke" style="stroke: {{ l.color }}"></polyline></sc-for>
+<line x1="{{ cursorX }}" y1="0" x2="{{ cursorX }}" y2="120" stroke-opacity="0.45" vector-effect="non-scaling-stroke" style="stroke: var(--text)"></line>
+</svg>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted)"><span>0 s</span><span>melts in bursts, refreezes between</span><span>600 s</span></div>
+</div>
+
+<div style="background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px"><span style="font-weight: 600">Energy balance · {{ caseName }}</span><span class="mono" style="font-size: 11px; color: var(--ok)">residual {{ residual }}</span></div>
+<sc-for list="{{ ebars }}" as="b" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 70px; align-items: center; gap: 8px; font-size: 12px">
+<span style="color: var(--text2)">{{ b.k }}</span>
+<div style="height: 8px; background: var(--line2); border-radius: 2px"><div style="height: 8px; border-radius: 2px; width: {{ b.w }}; background: {{ b.color }}"></div></div>
+<span class="mono" style="text-align: right">{{ b.v }}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 600">Solver log</div>
+<sc-for list="{{ log }}" as="ln" hint-placeholder-count="5">
+<div class="mono" style="font-size: 11px; line-height: 1.5; color: {{ ln.color }}">{{ ln.t }}</div>
+</sc-for>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+var NC = 48, NR = 24, NF = 120, TAMB = 25, TM = 35;
+var TURBO = [[0,[48,18,59]],[0.1,[70,98,215]],[0.25,[54,170,249]],[0.4,[26,228,182]],[0.55,[114,254,94]],[0.7,[200,239,52]],[0.8,[250,186,57]],[0.9,[246,107,25]],[1,[122,4,3]]];
+var LIQ = [[0,[28,52,92]],[0.5,[64,160,230]],[1,[250,200,80]]];
+var FINS = [9, 16, 23, 24, 31, 38];
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function cmap(stops, v) {
+  v = clamp(v, 0, 1);
+  for (var i = 1; i < stops.length; i++) {
+    if (v <= stops[i][0]) {
+      var a = stops[i - 1], b = stops[i], f = (v - a[0]) / (b[0] - a[0]);
+      return 'rgb(' + [0, 1, 2].map(function (k) { return Math.round(a[1][k] + (b[1][k] - a[1][k]) * f); }).join(',') + ')';
+    }
+  }
+  return 'rgb(122,4,3)';
+}
+function grad(stops) { return 'linear-gradient(90deg,' + stops.map(function (s) { return cmap(stops, s[0]) + ' ' + Math.round(s[0] * 100) + '%'; }).join(',') + ')'; }
+function mat(c, r) {
+  if (r === 23) return (c >= 18 && c <= 29) ? 'chip' : 'board';
+  if (r >= 21) return (c >= 1 && c <= 46) ? 'al' : 'air';
+  if (r === 1 && c >= 1 && c <= 46) return 'al';
+  if (r >= 2 && r <= 20) {
+    if (c === 1 || c === 46) return 'al';
+    if (c >= 2 && c <= 45) return (FINS.indexOf(c) >= 0 && r >= 4) ? 'al' : 'pcm';
+  }
+  return 'air';
+}
+var MATS = [];
+for (var r0 = 0; r0 < NR; r0++) { var row = []; for (var c0 = 0; c0 < NC; c0++) row.push(mat(c0, r0)); MATS.push(row); }
+function makeCases(phi) {
+  return [
+    { id: 'base', name: 'Baseline', sub: 'Aluminium fins only, air-filled cavity', pcm: false, lam: 6, color: 'var(--c-base)', k: 0.026, L: 0, rho: 1.2, cp: 1.0 },
+    { id: 'pure', name: 'Pure PCM', sub: 'Paraffin, melting point 35 °C', pcm: true, rp: 8, lcap: 110, lam: 4, color: 'var(--c-pure)', k: 0.2, L: 160, rho: 880, cp: 2.0 },
+    { id: 'gr', name: 'Graphite-PCM', sub: 'Paraffin + ' + phi + ' % expanded graphite', pcm: true, rp: 8 / (1 + phi * 0.35), lcap: 110 * (1 - phi / 100), lam: 4 + phi * 0.5, color: 'var(--c-gr)', k: +(0.2 + 0.35 * phi).toFixed(2), L: Math.round(160 * (1 - phi / 100)), rho: Math.round(880 + phi * 13), cp: +(2.0 - phi * 0.012).toFixed(2) }
+  ];
+}
+function simulate(cs, steady) {
+  var Tc = TAMB, F = 0, ein = 0, eout = 0, lat = 0, C = 1.8, R = 50;
+  var o = { T: [], F: [], ein: [], eout: [], sens: [], lat: [], on: [] };
+  for (var s = 0; s <= 600; s++) {
+    var on = steady || Math.floor(s / 120) % 2 === 0;
+    if (s % 5 === 0) { o.T.push(Tc); o.F.push(F); o.ein.push(ein); o.eout.push(eout); o.sens.push(C * (Tc - TAMB)); o.lat.push(lat); o.on.push(on); }
+    var P = on ? 1 : 0, Q = 0;
+    if (cs.pcm && ((Tc > TM && F < 1) || (Tc < TM && F > 0))) Q = (Tc - TM) / cs.rp;
+    var qo = (Tc - TAMB) / R;
+    Tc += (P - qo - Q) / C;
+    if (cs.pcm) F = clamp(F + Q / cs.lcap, 0, 1);
+    ein += P; eout += qo; lat += Q;
+  }
+  return o;
+}
+function field(cs, sim, fr) {
+  var Tc = sim.T[fr], F = sim.F[fr], rf = F * 30, out = [];
+  for (var r = 0; r < NR; r++) for (var c = 0; c < NC; c++) {
+    var m = MATS[r][c], T = null, lf = null, dx = c - 23.5, d = Math.sqrt(dx * dx + Math.pow((r - 23) * 1.25, 2));
+    if (m === 'chip') T = Tc;
+    else if (m === 'board') T = TAMB + (Tc - TAMB) * 0.45 * Math.exp(-Math.abs(dx) / 5);
+    else if (m === 'al') T = TAMB + (Tc - TAMB) * Math.exp(-(d * 0.55) / (cs.lam + 6));
+    else if (m === 'pcm') {
+      if (!cs.pcm) T = TAMB + (Tc - TAMB) * 0.35 * Math.exp(-d / 6);
+      else {
+        lf = clamp((rf - d) / 2.5 + 0.5, 0, 1);
+        T = d < rf ? TM + Math.max(0, Tc - TM) * (1 - d / rf) * 0.9 : TAMB + (Math.min(Tc, TM) - TAMB) * Math.exp(-(d - rf) / cs.lam);
+      }
+    }
+    out.push({ m: m, T: T, lf: lf, r: r, c: c });
+  }
+  return out;
+}
+function tempBg(x) {
+  if (x.T === null) return 'transparent';
+  if (x.lf !== null && x.lf > 0.2 && x.lf < 0.8) return '#ffffff';
+  return cmap(TURBO, (x.T - 25) / 60);
+}
+function tcol(T) { return cmap(TURBO, (T - 25) / 60); }
+function fmt(t) { return t.toFixed(1) + ' °C'; }
+function pts(arr, f) { return arr.map(function (v, i) { return (i / NF * 300).toFixed(1) + ',' + f(v).toFixed(1); }).join(' '); }
+function tY(T) { return 120 - (T - 20) / 70 * 120; }
+function seg(on) { return { bg: on ? 'var(--segOn)' : 'transparent', fg: on ? 'var(--text)' : 'var(--muted)', sh: on ? 'var(--segSh)' : 'none' }; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { frame: 70, playing: true, caseId: 'gr', view: 'temp', phi: 10, steady: false, sel: 'temp', theme: 'light', ry: -28, rx: -18, spin: true };
+    this.cache = {};
+    this.drag = null;
+  }
+  componentDidMount() {
+    var self = this;
+    this.timer = setInterval(function () {
+      var u = {};
+      if (self.state.playing) u.frame = (self.state.frame + 1) % (NF + 1);
+      if (self.state.view === '3d' && self.state.spin && !self.drag) u.ry = self.state.ry + 0.8;
+      if (u.frame !== undefined || u.ry !== undefined) self.setState(u);
+    }, 140);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  sims() {
+    var key = this.state.phi + '|' + this.state.steady;
+    if (!this.cache[key]) {
+      var cases = makeCases(this.state.phi), steady = this.state.steady;
+      this.cache[key] = { cases: cases, sims: cases.map(function (cs) { return simulate(cs, steady); }) };
+    }
+    return this.cache[key];
+  }
+  renderVals() {
+    var self = this, st = this.state, fr = st.frame, S = this.sims();
+    var idx = Math.max(0, S.cases.map(function (c) { return c.id; }).indexOf(st.caseId));
+    var cs = S.cases[idx], sim = S.sims[idx];
+    var f = field(cs, sim, fr);
+    var view = st.view;
+    var at = function (r, c) { return f[r * NC + c]; };
+    var cells = f.map(function (x) {
+      var bg;
+      if (view === 'mesh') bg = (x.m === 'pcm' && !cs.pcm) ? 'var(--m-air)' : 'var(--m-' + x.m + ')';
+      else if (view === 'liquid') bg = x.lf !== null ? cmap(LIQ, x.lf) : (x.m === 'air' ? 'transparent' : 'var(--s-' + x.m + ')');
+      else bg = tempBg(x);
+      return { bg: bg };
+    });
+    var face = [];
+    for (var r = 1; r <= 21; r += 2) for (var c = 1; c <= 45; c += 2) face.push({ bg: tempBg(at(r, c)) });
+    var colG = function (c) { var s = []; for (var r = 1; r <= 22; r += 3) s.push(tcol(at(r, c).T)); return 'linear-gradient(180deg,' + s.join(',') + ')'; };
+    var rowG = function (r) { var s = []; for (var c = 1; c <= 46; c += 3) s.push(tcol(at(r, c).T)); return 'linear-gradient(90deg,' + s.join(',') + ')'; };
+    var compare = S.cases.map(function (c, i) {
+      var ff = field(c, S.sims[i], fr);
+      var peak = Math.max.apply(null, S.sims[i].T.slice(0, fr + 1));
+      return {
+        name: c.name, tc: fmt(S.sims[i].T[fr]), peak: fmt(peak), melt: c.pcm ? Math.round(S.sims[i].F[fr] * 100) + ' %' : 'n/a',
+        cells: ff.filter(function (x) { return x.r % 2 === 0 && x.c % 2 === 0; }).map(function (x) { return { bg: tempBg(x) }; })
+      };
+    });
+    var groups = [
+      { name: 'Geometry', items: [['geo', 'Heat sink + PCM box', '2D'], ['3d', '3D model view', '']] },
+      { name: 'Materials', items: [['al', 'Aluminium 6061', 'k 167'], ['pcm', 'Paraffin PCM', 'Tm 35'], ['gr', 'Expanded graphite', st.phi + '%']] },
+      { name: 'Mesh', items: [['mesh', 'Structured grid', '48×24']] },
+      { name: 'Loads & BCs', items: [['load', 'Chip heat input', '40 W'], ['bc', 'Convection', 'h 25']] },
+      { name: 'Solution', items: [['solver', 'Enthalpy solver', 'explicit']] },
+      { name: 'Results', items: [['temp', 'Temperature', ''], ['liquid', 'Liquid fraction', ''], ['compare', 'Compare cases', '3']] }
+    ];
+    var tree = groups.map(function (g) {
+      return {
+        name: g.name, items: g.items.map(function (it) {
+          var on = st.sel === it[0];
+          return {
+            label: it[1], meta: it[2], bg: on ? 'var(--sel)' : 'transparent', fg: on ? 'var(--text)' : 'var(--text2)',
+            pick: function () {
+              var u = { sel: it[0] };
+              if (['temp', 'liquid', '3d', 'compare', 'mesh'].indexOf(it[0]) >= 0) u.view = it[0];
+              if (it[0] === 'geo') u.view = 'mesh';
+              if (it[0] === 'pcm') u.caseId = 'pure';
+              if (it[0] === 'gr') u.caseId = 'gr';
+              self.setState(u);
+            }
+          };
+        })
+      };
+    });
+    var caseTabs = S.cases.map(function (c) {
+      var on = c.id === cs.id, s = seg(on);
+      return { name: c.name, color: c.color, pressed: on, bg: s.bg, fg: s.fg, sh: s.sh, pick: function () { self.setState({ caseId: c.id }); } };
+    });
+    var viewTabs = [['temp', 'Temperature'], ['liquid', 'Liquid fraction'], ['3d', '3D view'], ['mesh', 'Mesh'], ['compare', 'Compare']].map(function (v) {
+      var on = v[0] === view, s = seg(on);
+      return { name: v[1], pressed: on, bg: s.bg, fg: s.fg, sh: s.sh, pick: function () { self.setState({ view: v[0], sel: v[0] }); } };
+    });
+    var isLiq = view === 'liquid', isMesh = view === 'mesh';
+    var maxE = Math.max(sim.ein[fr], 1e-6), k = 0.04;
+    var res = sim.ein[fr] - sim.eout[fr] - sim.sens[fr] - sim.lat[fr];
+    var ebars = [
+      ['Heat in (chip)', sim.ein[fr], 'var(--c-base)'], ['Out (convection)', sim.eout[fr], 'var(--accent)'],
+      ['Stored, sensible', sim.sens[fr], 'var(--muted)'], ['Stored, latent', sim.lat[fr], 'var(--lat)']
+    ].map(function (b) { return { k: b[0], v: (b[1] * k).toFixed(1) + ' kJ', w: Math.round(clamp(b[1] / maxE, 0, 1) * 100) + '%', color: b[2] }; });
+    var t = fr * 5;
+    var titles = { temp: 'Temperature [°C] · white = melt front', liquid: 'Liquid fraction [–]', '3d': 'Temperature [°C] · 3D view', mesh: 'Mesh · materials', compare: 'Temperature [°C] · all cases' };
+    return {
+      themeClass: st.theme === 'light' ? 'th-light' : 'th-dark',
+      isLight: st.theme === 'light', isDark: st.theme !== 'light',
+      themeLabel: st.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode',
+      toggleTheme: function () { self.setState({ theme: self.state.theme === 'light' ? 'dark' : 'light' }); },
+      restart: function () { self.setState({ frame: 0, playing: true }); },
+      tree: tree, caseTabs: caseTabs, viewTabs: viewTabs,
+      showGrid: ['temp', 'liquid', 'mesh'].indexOf(view) >= 0, show3d: view === '3d', showCompare: view === 'compare',
+      cells: cells, compare: compare, gridGap: isMesh ? '1px' : '0px',
+      face: face, sideL: colG(1), sideR: colG(46), topG: rowG(1), botG: rowG(22), chipBg: tcol(sim.T[fr]),
+      rx: st.rx.toFixed(1), ry: st.ry.toFixed(1), spinLabel: st.spin ? 'Stop spin' : 'Auto spin',
+      toggleSpin: function () { self.setState({ spin: !self.state.spin }); },
+      rotL: function () { self.setState({ ry: self.state.ry - 20 }); },
+      rotR: function () { self.setState({ ry: self.state.ry + 20 }); },
+      dragStart: function (e) { self.drag = { x: e.clientX, y: e.clientY, ry: self.state.ry, rx: self.state.rx }; if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); },
+      dragMove: function (e) { if (!self.drag) return; self.setState({ ry: self.drag.ry + (e.clientX - self.drag.x) * 0.4, rx: clamp(self.drag.rx - (e.clientY - self.drag.y) * 0.3, -70, 10) }); },
+      dragEnd: function () { self.drag = null; },
+      fieldTitle: titles[view],
+      caseLine: view === 'compare' ? 'same workload, same time' : cs.name + ' · ' + cs.sub,
+      timeText: t.toFixed(1) + ' s', frame: fr, frameText: fr + ' / ' + NF + ' (saved every 5 s)',
+      heatText: fmt(sim.T[fr]) + (sim.on[fr] ? ' · power on' : ' · power off'),
+      barTitle: isLiq ? 'Liquid fraction' : isMesh ? 'Materials' : 'Temperature',
+      barGrad: isLiq ? grad(LIQ) : isMesh ? 'linear-gradient(90deg,var(--m-al) 0 33%,var(--m-pcm) 33% 66%,var(--m-chip) 66%)' : grad(TURBO),
+      barLabels: (isLiq ? ['0', '0.25', '0.5', '0.75', '1'] : isMesh ? ['Aluminium', 'PCM', 'Chip'] : ['25', '40', '55', '70', '85 °C']).map(function (x) { return { t: x }; }),
+      playing: st.playing, paused: !st.playing, playLabel: st.playing ? 'Pause' : 'Play',
+      togglePlay: function () { self.setState({ playing: !self.state.playing }); },
+      onScrub: function (e) { self.setState({ frame: +e.target.value, playing: false }); },
+      onPhi: function (e) { self.setState({ phi: +e.target.value }); },
+      caseName: cs.name, caseSub: cs.sub, phi: st.phi,
+      props: [['Conductivity k', cs.k + ' W/m·K'], ['Density ρ', cs.rho + ' kg/m³'], ['Specific heat cp', cs.cp + ' kJ/kg·K'], ['Latent heat L', cs.pcm ? cs.L + ' kJ/kg' : 'none'], ['Melting range', cs.pcm ? '33 to 37 °C' : 'n/a']].map(function (p) { return { k: p[0], v: p[1] }; }),
+      loads: [['Bursty', false], ['Steady', true]].map(function (w) {
+        var on = st.steady === w[1], s = seg(on);
+        return { name: w[0], pressed: on, bg: s.bg, fg: s.fg, sh: s.sh, pick: function () { self.setState({ steady: w[1] }); } };
+      }),
+      loadNote: st.steady ? 'Constant 40 W for 600 s.' : '40 W for 120 s, off for 120 s, repeated. Tests melting and re-solidifying between bursts.',
+      summary: S.cases.map(function (c, i) {
+        var over = S.sims[i].T.filter(function (x) { return x > 60; }).length * 5;
+        return { name: c.name, color: c.color, peak: fmt(Math.max.apply(null, S.sims[i].T)), over: over + ' s' };
+      }),
+      legend: S.cases.map(function (c) { return { name: c.name, color: c.color }; }),
+      tLines: S.cases.map(function (c, i) { return { color: c.color, pts: pts(S.sims[i].T, tY) }; }),
+      fLines: S.cases.filter(function (c) { return c.pcm; }).map(function (c) { var i = S.cases.indexOf(c); return { color: c.color, pts: pts(S.sims[i].F, function (v) { return 110 - v * 100; }) }; }),
+      tmY: tY(TM).toFixed(1), cursorX: (fr / NF * 300).toFixed(1),
+      residual: (maxE > 1e-3 ? Math.abs(res / maxE * 100) : 0).toExponential(1) + ' %',
+      ebars: ebars,
+      log: [
+        ['Mesh: 48 × 24 cells, 5 materials', 'var(--muted)'],
+        ['Scheme: explicit enthalpy, central differences', 'var(--muted)'],
+        ['Case: ' + cs.name + (cs.id === 'gr' ? ' (' + st.phi + ' %)' : ''), 'var(--text2)'],
+        ['t = ' + t + ' s · chip ' + fmt(sim.T[fr]) + (cs.pcm ? ' · melted ' + Math.round(sim.F[fr] * 100) + ' %' : ''), 'var(--text)'],
+        ['Energy check passed', 'var(--ok)']
+      ].map(function (l) { return { t: l[0], color: l[1] }; })
+    };
+  }
+}
+</script>
+</body>
+</html>
