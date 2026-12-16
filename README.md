@@ -6,7 +6,7 @@ It asks when a PCM layer (pure, filler-enhanced, or a different PCM family) beat
 
 This README is the hand-off document. It says what has been decided, what exists, and what to do next.
 
-## Status (2026-12-17)
+## Status (2026-12-17, solver core done)
 
 | Item | State | Where |
 |---|---|---|
@@ -15,7 +15,10 @@ This README is the hand-off document. It says what has been decided, what exists
 | Literature review, round 1 (abstract-level) | Done, superseded on gaps | `docs/literature-review.md` |
 | Literature review, IEEE Xplore (gap stress-test, 12 full texts) | Done | `docs/literature-review-ieee.md` |
 | Literature review, materials gaps (M1–M3) | Done | `docs/literature-review-materials.md` |
-| Solver, tests, configs | Not started | `src/pcmsim/`, `tests/`, `configs/` |
+| Solver core (session 1) | Done: implicit 2D enthalpy solver, 20 tests pass (Stefan front within 2 %, steady conduction exact, energy residual about 1e-10 relative) | `src/pcmsim/`, `tests/` |
+| Study tooling (part of session 3) | Done: GPU stack builder with copper baselines, periodic-steady-state runner, melting-point window, workloads incl. nvidia-smi import, rainflow, parallel sweep, demo figures | `cases.py`, `study.py`, `design.py`, `sweep.py`, `scripts/demo_figures.py`, `configs/n1_map_example.yaml` |
+| Validation against Singh 2021, Hoe 2022, Oelkers 2026 (session 2) | Blocked on the paper/dataset | `data/benchmarks/` |
+| Material property table | Placeholders only; every PCM row is `unverified`/`placeholder` | `data/materials/properties.csv` |
 | Benchmark data | Not started (team task) | `data/benchmarks/` |
 
 ## Research framing (decided 2026-12-17, replaces G1–G3 lead)
@@ -127,6 +130,33 @@ Deck fixes still to do:
 - Record 3 or 4 GPU traces into `data/traces/`: training, inference, steady and step.
 - Check ITherm / THERMINIC submission deadlines.
 
+## How to run
+
+```bash
+uv venv --system-site-packages .venv && uv pip install --python .venv/bin/python -e ".[dev]"
+```
+```bash
+.venv/bin/python -m pytest -q
+```
+```bash
+.venv/bin/python -m pcmsim.sweep configs/n1_map_example.yaml
+```
+```bash
+.venv/bin/python scripts/demo_figures.py results/n1_map_example.csv
+```
+
+Speed: one PCM-vs-copper comparison (4 periodic runs) takes about 2 s; the 30-point example sweep takes about 30 s on 8 cores.
+
+## Model notes and known gaps
+
+- Geometry: half unit cell of a finned buffer layer (copper fin + PCM) between die/TIM and lid, uniform heating, cold plate as an effective h on the lid. Default dimensions in `cases.GPUStack` are assumptions, not product data.
+- Early finding (placeholder properties): a PCM layer in series with the heat path loses to copper by 5–60 K at cold-plate h (5e4 W/m²K), because its conduction penalty outweighs the buffering. A bounded window where PCM wins by a few K appears at h about 3e3 W/m²K with partial melting (see `demo_dT_map_h3e+03.png`). This is the N1 map working; re-run once properties are verified.
+- Melting-point window (`design.melting_window`) is a 1D estimate; the 2D runs check it.
+- Not yet modelled: supercooling (column exists, solver ignores it), solid-solid PCMs are treated as melting with no volume change, natural convection, contact resistance between fins and PCM.
+- `workloads.load_nvidia_smi` is untested on a real trace file.
+
 ## Next step
 
-Start session 1: write `src/pcmsim/materials.py`, the 1D enthalpy solver and `tests/test_stefan.py`, with the solver designed for implicit stepping from the start.
+1. Get Singh 2021 (IEEE) and the Oelkers 2026 dataset (Zenodo), and write the validation cases (session 2).
+2. Team: verify `data/materials/properties.csv` row by row and change each `status` to `verified` with a source.
+3. Then run the full N1 + M1 maps (session 3).

@@ -1,0 +1,20 @@
+[project]
+name = "pcmsim"
+version = "0.1.0"
+description = "2D enthalpy phase-change solver for PCM-assisted transient cooling of GPUs"
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy", "matplotlib", "pyyaml"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

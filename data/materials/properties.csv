@@ -1,0 +1,13 @@
+name,kind,rho,cp_s,cp_l,k_s,k_l,L,T_s,T_l,T_supercool,status,source
+copper,solid,8933,385,385,401,401,0,0,0,0,handbook,"Incropera, Fundamentals of Heat and Mass Transfer, Table A.1 (pure Cu, 300 K)"
+aluminium,solid,2702,903,903,237,237,0,0,0,0,handbook,"Incropera Table A.1 (pure Al, 300 K)"
+silicon,solid,2330,712,712,148,148,0,0,0,0,handbook,"Incropera Table A.1 (Si, 300 K); k falls to about 120 at 85 C"
+tim_grease,solid,2500,1000,1000,5,5,0,0,0,0,placeholder,"Generic high-end thermal grease; sweep this"
+graphite_filler,solid,2200,710,710,150,150,0,0,0,0,placeholder,"Bulk graphite; effective filler k for EG composites is model-dependent, see k(phi) band"
+n_eicosane,pcm,800,1920,2460,0.42,0.15,247000,35.9,36.9,0,unverified,"Typical literature values; replace with Singh 2021 property table"
+paraffin_35,pcm,800,2000,2200,0.24,0.18,200000,33,37,0,placeholder,"Generic RT35-class paraffin; check supplier datasheet"
+paraffin_70,pcm,820,2000,2200,0.24,0.18,220000,68,72,0,placeholder,"Generic RT70-class paraffin; check supplier datasheet"
+erythritol,pcm,1400,1380,2760,0.73,0.33,340000,117,119,40,unverified,"Sugar alcohol; large supercooling reported; verify all values"
+gallium,pcm,6000,370,397,33.5,24,80100,29.6,29.9,10,unverified,"Metallic PCM; supercooling is sample dependent; verify"
+fields_metal,pcm,7880,285,285,19,19,25000,61,63,2,unverified,"Bi-In-Sn eutectic; take values from Maiorine 2025 (ITherm) before use"
+neopentyl_glycol,pcm,1060,2000,2000,0.2,0.2,120000,40,48,0,unverified,"Solid-solid PCM; 'liquid' columns mean the high-temperature solid phase"

@@ -6,3 +6,4 @@ results/*
 !results/.gitkeep
 *.mp4
 *.gif
+*.egg-info/

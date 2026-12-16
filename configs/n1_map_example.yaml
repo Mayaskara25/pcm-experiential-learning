@@ -1,0 +1,22 @@
+# Small example of the PCM-vs-copper map (gap N1). About 2 s per point.
+# Material values in data/materials/properties.csv are placeholders until the
+# team verifies them, so treat output as a demonstration, not a result.
+stack:
+  pitch: 3.0e-4       # m, fin pitch
+  T_coolant: 35.0     # deg C
+buffer:
+  kind: finned
+  material: fields_metal
+  thickness: 1.0e-3   # m
+  metal_fraction: 0.3
+workload:
+  P_idle: 30.0        # W (GPU total)
+  P_burst: 150.0
+  period: 5.0         # s
+  duty: 0.3
+run:
+  T_crit: 85.0
+sweep:
+  stack.h_eff: [3.0e+3, 1.0e+4]
+  wave.period: [0.5, 2.0, 5.0, 20.0, 50.0]
+  wave.duty: [0.1, 0.3, 0.6]
