@@ -7,3 +7,5 @@ results/*
 *.mp4
 *.gif
 *.egg-info/
+data/benchmarks/oelkers2026/TCPMT_Zth_data/
+data/benchmarks/oelkers2026/*.zip

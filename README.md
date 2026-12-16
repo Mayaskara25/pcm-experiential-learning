@@ -17,7 +17,9 @@ This README is the hand-off document. It says what has been decided, what exists
 | Literature review, materials gaps (M1–M3) | Done | `docs/literature-review-materials.md` |
 | Solver core (session 1) | Done: implicit 2D enthalpy solver, 20 tests pass (Stefan front within 2 %, steady conduction exact, energy residual about 1e-10 relative) | `src/pcmsim/`, `tests/` |
 | Study tooling (part of session 3) | Done: GPU stack builder with copper baselines, periodic-steady-state runner, melting-point window, workloads incl. nvidia-smi import, rainflow, parallel sweep, demo figures | `cases.py`, `study.py`, `design.py`, `sweep.py`, `scripts/demo_figures.py`, `configs/n1_map_example.yaml` |
-| Validation against Singh 2021, Hoe 2022, Oelkers 2026 (session 2) | Blocked on the paper/dataset | `data/benchmarks/` |
+| Validation vs Singh 2021 (code-to-code) | Done: 21 Fig. 9 points, mean 0.32 °C, max 1.7 °C (reference read by eye; re-digitize) | `docs/validation.md`, `scripts/validate_singh2021.py` |
+| Validation vs Oelkers 2026 (experiment) | Dataset downloaded (not in git); blocked on spreader geometry | `data/benchmarks/oelkers2026/`, `docs/validation.md` |
+| Validation vs Hoe 2022 single-melt optimum | Not started (needs the formula from the paper) | |
 | Material property table | Placeholders only; every PCM row is `unverified`/`placeholder` | `data/materials/properties.csv` |
 | Benchmark data | Not started (team task) | `data/benchmarks/` |
 
@@ -124,8 +126,8 @@ Deck fixes still to do:
 5. **Buffer and polish.** Figures for slides and the paper; optional RC preview model.
 
 **Team tasks before session 2:**
-- Download the Oelkers 2026 Zenodo dataset into `data/benchmarks/` and note its geometry, materials and boundary conditions.
-- From Singh 2021 (IEEE, full text via college access), pull out geometry, properties, power, h and the Figs. 9–11 values to reproduce.
+- Find the Oelkers 2026 spreader geometry (dataset is downloaded; see `docs/validation.md`).
+- Re-digitize Singh 2021 Figs. 9–11 with WebPlotDigitizer into `data/benchmarks/singh2021/`.
 - Build `data/materials/` property table with sources: paraffins, sugar alcohols, low-melting metals (Maiorine 2025), solid-solid PCMs, fillers.
 - Record 3 or 4 GPU traces into `data/traces/`: training, inference, steady and step.
 - Check ITherm / THERMINIC submission deadlines.
@@ -157,6 +159,6 @@ Speed: one PCM-vs-copper comparison (4 periodic runs) takes about 2 s; the 30-po
 
 ## Next step
 
-1. Get Singh 2021 (IEEE) and the Oelkers 2026 dataset (Zenodo), and write the validation cases (session 2).
+1. Get the Oelkers spreader geometry (IJHMT 2026 paper or the authors), then model the Zth curves. Re-digitize Singh Fig. 9 and run Fig. 11.
 2. Team: verify `data/materials/properties.csv` row by row and change each `status` to `verified` with a source.
 3. Then run the full N1 + M1 maps (session 3).
