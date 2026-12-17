@@ -43,7 +43,11 @@ pure-PCM-rich composites fail for short pulses in tall layers.
 Fig. 11 (reduced OFF-time, t_on = 10 s assumed): our values in `data/benchmarks/singh2021/fig11_ours.csv`
 (`scripts/singh2021_fig11.py`). Best PCM fraction moves 0.5 -> 0.25 -> 0 (copper only) as OFF-time drops 100 -> 75 -> 50 %
 of t_off,h, for all three heights. This matches the paper's stated conclusion that copper alone is optimal at short OFF-times.
-Numeric comparison waits for Fig. 11 to be digitized.
+Fig. 11 read by eye from the IEEE figure (about ±1 °C) into `data/benchmarks/singh2021/fig11_by_eye.csv` (48 points; the
+10 mm, 100 % OFF-time curves are the Fig. 9 values and are not repeated): mean |diff| 0.19 °C, max 0.84 °C (2.5 mm, 75 % OFF,
+phi 0.9). The legend's "AR 1:10" and "AR 2:5" labels appear swapped relative to Fig. 9 (the curves labelled 1:10 carry the
+2:5 values); we assign heights from the data, i.e. from the Fig. 9 match. Worth noting in the paper as an erratum-level
+remark, not a model issue.
 
 ## Trace import check
 `data/traces/laptop_idle_30s.csv`: 30 s of GTX 1650 nvidia-smi at 200 ms (137 samples, median spacing 0.21 s, 1–10 W).
@@ -75,9 +79,15 @@ Blind predictions (no refit), melting cases:
 Grid: production vs doubled cells 0.8 % in steady Zth; doubled steps < 0.2 %; coarse test grid 1.7 %.
 (Before adding the graphite-sheet layer the steady Zth changed 7 % with grid, because heat left only through fin-tip cells.)
 
-Main discrepancies and likely causes (not yet tested):
-1. Model melts earlier and buffers more: likely incomplete PCM fill / voids or fin–PCM contact resistance (the paper gives no
-   fill mass); an effective fill fraction or contact conductance would be the next fitted parameter, to be justified.
+Main discrepancies and likely causes:
+1. Model melts earlier and buffers more. Tested (`scripts/fit_oelkers_fill.py`, `results/oelkers2026_fillfit.csv`): an
+   effective fill fraction (gap partly void/air: rho and k scaled) and a hexadecane film over the fin tips, each pair with
+   R1, R2 refitted on the reference. Fill 0.55–0.7 matches the suppression peak height (0.25–0.30 vs 0.27 K/W measured) but
+   moves the peak even earlier (3.7–4.3 s vs 10 s), so the suppression RMS hardly moves (0.105 vs 0.107 K/W at fill 1).
+   A tip film > 25 µm wrecks the reference fit (R2 hits its bound). So neither explains the delay: missing fill mass cannot
+   be the main cause. The ~2x delay points to something that slows heat into the PCM: fin–PCM contact resistance, a larger
+   heater/Cu thermal mass than modelled, or melting that starts at the cold-side end. Next test: a fin–PCM contact
+   conductance (fill parameter kept, default 1.0).
 2. Measured melting runs end at a 0.05–0.1 K/W higher steady Zth than the reference; the model has none. Plausible cause:
    solid hexadecane near the cold plate shrinks (~10 % on freezing) and raises the contact resistance at the TIM, which the
    paper says the PCM partly acts as. Not modelled.

@@ -18,8 +18,8 @@ This README is the hand-off document. It says what has been decided, what exists
 | Literature review, slurries and PC-TIMs | Done | `docs/literature-review-pcs-pctim.md` |
 | Solver core (session 1) | Done: implicit 2D enthalpy solver, 20 tests pass (Stefan front within 2 %, steady conduction exact, energy residual about 1e-10 relative) | `src/pcmsim/`, `tests/` |
 | Study tooling (part of session 3) | Done: GPU stack builder with copper baselines, periodic-steady-state runner, melting-point window, workloads incl. nvidia-smi import, rainflow, parallel sweep, demo figures | `cases.py`, `study.py`, `design.py`, `sweep.py`, `scripts/demo_figures.py`, `configs/n1_map_example.yaml` |
-| Validation vs Singh 2021 (code-to-code) | Done: 21 Fig. 9 points, mean 0.32 °C, max 1.7 °C (reference read by eye; re-digitize) | `docs/validation.md`, `scripts/validate_singh2021.py` |
-| Validation vs Oelkers 2026 (experiment) | Done, qualitative: blind melting predictions RMS 0.04–0.14 K/W; suppression size overpredicted 40–60 %, about 2x early (likely incomplete fill / contact resistance) | `data/benchmarks/oelkers2026/`, `docs/validation.md` |
+| Validation vs Singh 2021 (code-to-code) | Done: 21 Fig. 9 points mean 0.32 °C, max 1.7 °C; 48 Fig. 11 points mean 0.19 °C, max 0.84 °C (references read by eye) | `docs/validation.md`, `scripts/validate_singh2021.py` |
+| Validation vs Oelkers 2026 (experiment) | Done, qualitative: blind melting predictions RMS 0.04–0.14 K/W; suppression size overpredicted 40–60 %, about 2x early; an effective fill fraction fixes the size but not the timing (fit done), so contact resistance or extra thermal mass is the next suspect | `data/benchmarks/oelkers2026/`, `docs/validation.md` |
 | Validation vs Hoe 2022 single-melt optimum | Not started (needs the formula from the paper) | |
 | Coolant/slurry model | Done: segmented channel coupled to 2D stacks, equal-pumping-power solver, Shah & London correlations, Nu-enhancement break-even study | `coolant.py`, `scripts/compare_coolants.py`, `scripts/slurry_breakeven.py` |
 | Coolant loop + PCM tank model | Done | `loop.py`, `scripts/loop_buffer_study.py` |
@@ -136,7 +136,7 @@ Deck fixes still to do:
 
 **Team tasks before session 2:**
 - Find the Oelkers 2026 spreader geometry (dataset is downloaded; see `docs/validation.md`).
-- Re-digitize Singh 2021 Figs. 9–11 with WebPlotDigitizer into `data/benchmarks/singh2021/`.
+- Optional: re-digitize Singh 2021 Figs. 9 and 11 with WebPlotDigitizer (by-eye values are in `data/benchmarks/singh2021/`; agreement is already within reading error).
 - Build `data/materials/` property table with sources: paraffins, sugar alcohols, low-melting metals (Maiorine 2025), solid-solid PCMs, fillers.
 - Record 3 or 4 GPU traces into `data/traces/`: training, inference, steady and step.
 - Check ITherm / THERMINIC submission deadlines.
@@ -175,6 +175,6 @@ Speed: one PCM-vs-copper comparison (4 periodic runs) takes about 2 s; the 30-po
 
 ## Next step
 
-1. Get the Oelkers spreader geometry (IJHMT 2026 paper or the authors), then model the Zth curves. Re-digitize Singh Fig. 9 and run Fig. 11.
+1. Get the Oelkers spreader geometry (IJHMT 2026 paper or the authors), then model the Zth curves. Fig. 11 now read by eye and compared (mean 0.19 °C).
 2. Team: verify `data/materials/properties.csv` row by row and change each `status` to `verified` with a source.
 3. Then run the full N1 + M1 maps (session 3).

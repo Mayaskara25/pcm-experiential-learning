@@ -82,7 +82,23 @@ def oelkers2026_materials(k_s=None, cp_s=None):
     return hexa, lib["copper_c11000"]
 
 
-def oelkers2026_model(R1, R2, Tf, P, hexa=None, nx=16, ny=(2, 16, 16)):
+def oelkers2026_fill(hexa: Material, fill: float) -> Material:
+    """Gap material when only a fraction `fill` of the gap volume holds hexadecane, the rest void/air.
+
+    Effective medium: heat capacity and latent heat scale with fill (rho scaled, cp and L per kg kept);
+    k is the parallel mix with air (0.026 W/mK). Voids, incomplete wetting and fin-PCM contact loss are
+    lumped into this one parameter; it is fitted, not measured (the paper gives no fill mass).
+    """
+    if not 0.0 < fill <= 1.0:
+        raise ValueError("fill must be in (0, 1]")
+    if fill == 1.0:
+        return hexa
+    k_air = 0.026
+    return _replace(hexa, name=f"{hexa.name} (fill {fill:.2f})", rho=hexa.rho * fill,
+                    k_s=fill * hexa.k_s + (1 - fill) * k_air, k_l=fill * hexa.k_l + (1 - fill) * k_air)
+
+
+def oelkers2026_model(R1, R2, Tf, P, hexa=None, nx=16, ny=(2, 16, 16), fill=1.0, film=0.0):
     """Half unit cell of the skived fin array as a 2D Model; returns (model, grid, power_per_cell, flux).
 
     Assumptions: fins are uniform plates (1D in the fin direction), so one half pitch x depth slice
@@ -92,8 +108,11 @@ def oelkers2026_model(R1, R2, Tf, P, hexa=None, nx=16, ny=(2, 16, 16)):
     gap beside it), then a Robin face with h = 1/R2 (graphite TIM + cold plate, per footprint area)
     to the constant cold-side temperature Tf, applied above a graphite-sheet layer (anisotropic k) that
     spreads heat laterally across fin tips and gaps. R1, R2 in K m^2/W. Initial state uniform at Tf, power step P.
+    fill: hexadecane fraction of the gap volume (oelkers2026_fill). film: thickness (m) of a hexadecane film
+    between fin tips and the graphite sheet (the paper notes the PCM also acts as the cold-side TIM); both fitted.
     """
-    hexa = hexa or oelkers2026_materials()[0]
+    hexa_full = hexa or oelkers2026_materials()[0]
+    hexa = oelkers2026_fill(hexa_full, fill)
     cu = oelkers2026_materials()[1]
     epoxy = Material("silver epoxy (effective)", rho=OELKERS_EPOXY_RHOCP / 1000.0, cp_s=1000.0, cp_l=1000.0,
                      k_s=OELKERS_T_EPOXY / R1, k_l=OELKERS_T_EPOXY / R1)
@@ -105,8 +124,9 @@ def oelkers2026_model(R1, R2, Tf, P, hexa=None, nx=16, ny=(2, 16, 16)):
         raise ValueError("nx must make nx*0.375 an integer (multiple of 8)")
     depth = 25.4e-3
     grid = stack_grid(OELKERS_HALF_PITCH, nx, [Layer(epoxy, OELKERS_T_EPOXY, ny[0]), Layer(cu, OELKERS_T_BASE, ny[1]),
-                                               Layer(hexa, OELKERS_T_FIN, ny[2]),
-                                               Layer(pgs, OELKERS_T_PGS, max(1, ny[0]))], depth)
+                                               Layer(hexa, OELKERS_T_FIN, ny[2])]
+                      + ([Layer(hexa_full, film, max(1, ny[0]))] if film > 0 else [])
+                      + [Layer(pgs, OELKERS_T_PGS, max(1, ny[0]))], depth)
     y0 = OELKERS_T_EPOXY + OELKERS_T_BASE
     grid.paint(cu, x0=0.0, x1=OELKERS_CU_FRACTION * OELKERS_HALF_PITCH * (1 + 1e-9), y0=y0, y1=y0 + OELKERS_T_FIN)
     flux = P / OELKERS_FOOTPRINT
@@ -116,7 +136,7 @@ def oelkers2026_model(R1, R2, Tf, P, hexa=None, nx=16, ny=(2, 16, 16)):
     return model, grid, p_cell, flux
 
 
-def oelkers2026_zth(R1, R2, Tf, P=OELKERS_P_FULL, hexa=None, nx=16, ny=(2, 16, 16), n_steps=400,
+def oelkers2026_zth(R1, R2, Tf, P=OELKERS_P_FULL, hexa=None, nx=16, ny=(2, 16, 16), n_steps=400, fill=1.0, film=0.0,
                     t_first=0.01, t_end=OELKERS_T_END, rising_T0=False, tau_T0=0.0):
     """Zth(t) = (T_heater_face - Tf)/P over a power step; returns (t, Zth) at the step ends.
 
@@ -125,7 +145,7 @@ def oelkers2026_zth(R1, R2, Tf, P=OELKERS_P_FULL, hexa=None, nx=16, ny=(2, 16, 1
     side relaxes (time constant tau_T0 s, 0 = quasi-static, lagged one step) to Tf + 1.22 K * Q_out/27.42 W,
     a crude model of the measured cold-plate rise; Zth stays referenced to Tf, as in the dataset (T_h,0).
     """
-    model, grid, p_cell, flux = oelkers2026_model(R1, R2, Tf, P, hexa, nx, ny)
+    model, grid, p_cell, flux = oelkers2026_model(R1, R2, Tf, P, hexa, nx, ny, fill, film)
     k0 = grid.props().k_s[0]
     corr = flux * grid.dy[0] / 2 / k0
     edges = np.concatenate([[0.0], np.geomspace(t_first, t_end, n_steps)])
