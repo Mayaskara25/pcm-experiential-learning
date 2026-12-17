@@ -7,6 +7,7 @@ dependencies = ["numpy", "scipy", "matplotlib", "pyyaml"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+app = ["nicegui", "plotly"]
 
 [build-system]
 requires = ["setuptools>=68"]
