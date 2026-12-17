@@ -36,3 +36,12 @@ def test_reference_fit_against_measurement():
     tm, zm = oelkers2026_load(REF)
     z = _model(24.998)(tm)
     assert np.sqrt(np.mean((z - zm) ** 2)) < 0.08
+
+
+def test_apparatus_capacity_slows_early_rise_only():
+    """Heater-side apparatus mass (IJHMT 2026: 3 J/K) lowers early Zth and leaves the steady value unchanged."""
+    t, z0 = oelkers2026_zth(R1, R2, 24.998, 27.424, **COARSE)
+    _, z3 = oelkers2026_zth(R1, R2, 24.998, 27.424, c_app=3.0, **COARSE)
+    i2 = np.searchsorted(t, 2.0)
+    assert z3[i2] < 0.8 * z0[i2]
+    assert abs(z3[-1] - z0[-1]) < 1e-3

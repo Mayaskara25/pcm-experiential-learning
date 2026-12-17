@@ -10,3 +10,6 @@ results/*
 data/benchmarks/oelkers2026/TCPMT_Zth_data/
 data/benchmarks/oelkers2026/*.zip
 .claude/worktrees/
+
+# copyrighted papers (read locally, not redistributed)
+*.pdf

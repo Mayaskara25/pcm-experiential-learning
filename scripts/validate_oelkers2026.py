@@ -28,11 +28,15 @@ COARSE = dict(nx=8, ny=(1, 8, 8), n_steps=120)  # settings used by tests/test_oe
 R_BOUNDS = ([1.7e-6, 1e-6], [1e-3, 1e-2])  # R1 floor: 50 um of epoxy at 29 W/mK (manufacturer value)
 HF_REF = "HeatFlux_series/heating/q_4.25Wcm2_Tf_25.0C_reference_heating.csv"
 CST_REF = "ColdSideTemperature_series/heating/Tf_25.0C_reference_q_4.25Wcm2_heating.csv"
+# heater-side apparatus heat capacity, J/K: the value Oelkers et al. IJHMT 2026 fitted for their 0-D model
+# (not fitted here); 0 reproduces the first validation run
+C_APP = float(sys.argv[sys.argv.index("--c-app") + 1]) if "--c-app" in sys.argv else 3.0
 SENS_CASES = {"HF q4.25": ("HF", 4.25), "HF q1.28": ("HF", 1.28), "CST Tf10.3": ("CST", 10.3)}
 
 
 def run(R1, R2, Tf, P, tm, solid=(None, None), grid=PROD, **kw):
     hexa = oelkers2026_materials(*solid)[0]
+    kw.setdefault("c_app", C_APP)
     t, z = oelkers2026_zth(R1, R2, Tf, P, hexa=hexa, **grid, **kw)
     return np.interp(np.log(tm), np.log(t), z)
 

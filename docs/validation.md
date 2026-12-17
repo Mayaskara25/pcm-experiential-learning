@@ -63,36 +63,44 @@ Model: 2D half fin pitch (0.146 mm), heater face, silver-epoxy layer (resistance
 through-plane 5 W/mK), Robin h = 1/R2 to the cold side at Tf. Hexadecane: measured T_m 17.4 °C (band 17.2–17.6) and L;
 liquid k, cp, rho cited; solid values unknown (swept).
 
-Calibration (reference curves at Tf = 25 °C, no melting; only R1 and R2 fitted):
-| Series | R1 (K m²/W) | R2 (K m²/W) | RMS Zth (K/W) | max (K/W) |
-|---|---|---|---|---|
-| HeatFlux | 1.7e-6 (at lower bound) | 4.45e-4 | 0.064 | 0.139 |
-| ColdSideTemperature (reassembled stack) | 1.7e-6 (at lower bound) | 2.24e-4 | 0.034 | 0.072 |
+Heater-side apparatus mass: Oelkers et al. IJHMT 2026 (doi:10.1016/j.ijheatmasstransfer.2026.128493, §2.3.1) found
+their model melted too early unless a lumped 3 J/K was added for the heater, rubber spacer and housing ("the heater delivers
+heat bidirectionally"). We add the same 3 J/K (`c_app`, taken from the paper, not fitted) to the epoxy layer. Equivalent to
+~1.3 mm of extra copper over the footprint. `--c-app 0` reproduces the first run.
 
-Blind predictions (no refit), melting cases:
-- HeatFlux series (Tf 17.1 °C, 0.43–4.25 W/cm²): RMS Zth 0.10–0.14 K/W; suppression peak overpredicted (e.g. 0.38 vs 0.27 K/W
-  at 4.25 W/cm², 0.61 vs 0.39 at 1.28) and about 2x early (5.5 vs 10 s; 16 vs 27 s).
-- ColdSideTemperature series (Tf 3.4–20.1 °C): RMS Zth 0.035–0.12 K/W; the model correctly predicts no melting at Tf ≤ 5.3 and
-  ≥ 18.1 °C, and a suppression window in between; the measured suppression is smaller (≤ 0.14 vs ≤ 0.26 K/W).
+Calibration (reference curves at Tf = 25 °C, no melting; only R1 and R2 fitted; c_app = 3 J/K):
+| Series | R1 (K m²/W) | R2 (K m²/W) | RMS Zth (K/W) | max (K/W) | RMS without c_app |
+|---|---|---|---|---|---|
+| HeatFlux | 1.7e-6 (at lower bound) | 4.56e-4 | 0.033 | 0.068 | 0.064 |
+| ColdSideTemperature (reassembled stack) | 1.7e-6 (at lower bound) | 2.29e-4 | 0.020 | 0.042 | 0.034 |
+
+Blind predictions (no refit), melting cases, c_app = 3 J/K (without it in brackets):
+- HeatFlux series (Tf 17.1 °C, 0.43–4.25 W/cm²): RMS Zth 0.076–0.150, mean 0.097 K/W (0.113); suppression RMS mean 0.092
+  (0.119). Peak suppression 0.31 vs 0.27 K/W measured at 4.25 W/cm² (0.38), 0.57 vs 0.39 at 1.28 (0.61): overprediction now
+  15–110 %, largest at low flux. Peak still early: 5.9 vs 10 s at 4.25 W/cm², 17 vs 27 s at 1.28.
+- ColdSideTemperature series (Tf 3.4–20.1 °C): RMS Zth 0.023–0.114, mean 0.056 K/W (0.067); the model correctly predicts no
+  melting at Tf ≤ 5.3 and ≥ 18.1 °C, and a suppression window in between; the measured suppression is smaller.
 - Solid hexadecane k (0.143–0.35) and cp (1800–2210) change results by < 0.002 K/W; a rising cold side changes them by < 0.02.
 
 Grid: production vs doubled cells 0.8 % in steady Zth; doubled steps < 0.2 %; coarse test grid 1.7 %.
 (Before adding the graphite-sheet layer the steady Zth changed 7 % with grid, because heat left only through fin-tip cells.)
 
 Main discrepancies and likely causes:
-1. Model melts earlier and buffers more. Tested (`scripts/fit_oelkers_fill.py`, `results/oelkers2026_fillfit.csv`): an
-   effective fill fraction (gap partly void/air: rho and k scaled) and a hexadecane film over the fin tips, each pair with
-   R1, R2 refitted on the reference. Fill 0.55–0.7 matches the suppression peak height (0.25–0.30 vs 0.27 K/W measured) but
-   moves the peak even earlier (3.7–4.3 s vs 10 s), so the suppression RMS hardly moves (0.105 vs 0.107 K/W at fill 1).
-   A tip film > 25 µm wrecks the reference fit (R2 hits its bound). So neither explains the delay: missing fill mass cannot
-   be the main cause. The ~2x delay points to something that slows heat into the PCM: fin–PCM contact resistance, a larger
-   heater/Cu thermal mass than modelled, or melting that starts at the cold-side end. Next test: a fin–PCM contact
-   conductance (fill parameter kept, default 1.0).
+1. Model melts earlier and buffers more. Tested (`scripts/fit_oelkers_fill.py`): an effective fill fraction (gap partly void)
+   and a hexadecane film over the fin tips fix the peak size but move it earlier, so they do not explain it
+   (`results/oelkers2026_fillfit.csv`). The IJHMT paper says the finned region is fully impregnated (void fraction 0.51 for
+   their sample), so fill = 1 is the right default. The apparatus mass (above) explains part of the delay; scanning it
+   (`results/oelkers2026_fillfit_capp.csv`, coarse grid) keeps improving up to 6 J/K (peak at 6.2 s vs 10 s) and frees R1
+   from its bound above 4.5 J/K, but we keep the paper's 3 J/K rather than fit it. Remaining candidates: fin–PCM contact
+   resistance, and the rubber spacer acting as a diffusive (time-growing) capacity rather than a lump.
 2. Measured melting runs end at a 0.05–0.1 K/W higher steady Zth than the reference; the model has none. Plausible cause:
    solid hexadecane near the cold plate shrinks (~10 % on freezing) and raises the contact resistance at the TIM, which the
    paper says the PCM partly acts as. Not modelled.
-3. R1 sits at its lower bound in both fits, so early-time Zth is limited by something else (heater film mass or Th location).
+3. R1 still sits at its lower bound with c_app = 3 J/K. The IJHMT paper reports 1.8 g of silver epoxy (k 0.9 W/mK measured,
+   2.5 datasheet) under the heater, so the bond is thick; the thermocouple sits between heater and spreader, inside the bond,
+   so R1 seen by Th is small. Consistent, not resolved.
 
 Verdict: the solver reproduces the existence, timing order and Tf window of melt-driven Zth suppression without tuning to
-melting data, but overpredicts its size by 40–60 %. Good enough to support comparative claims; not yet for absolute ones.
+melting data and, with the apparatus mass the authors themselves report, predicts the suppression peak within 15 % at the highest flux
+(up to 2x at the lowest) and about 1.7x early. Good enough to support comparative claims; not yet for absolute ones.
 

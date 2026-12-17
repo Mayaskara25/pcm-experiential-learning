@@ -98,7 +98,7 @@ def oelkers2026_fill(hexa: Material, fill: float) -> Material:
                     k_s=fill * hexa.k_s + (1 - fill) * k_air, k_l=fill * hexa.k_l + (1 - fill) * k_air)
 
 
-def oelkers2026_model(R1, R2, Tf, P, hexa=None, nx=16, ny=(2, 16, 16), fill=1.0, film=0.0):
+def oelkers2026_model(R1, R2, Tf, P, hexa=None, nx=16, ny=(2, 16, 16), fill=1.0, film=0.0, c_app=0.0):
     """Half unit cell of the skived fin array as a 2D Model; returns (model, grid, power_per_cell, flux).
 
     Assumptions: fins are uniform plates (1D in the fin direction), so one half pitch x depth slice
@@ -110,11 +110,14 @@ def oelkers2026_model(R1, R2, Tf, P, hexa=None, nx=16, ny=(2, 16, 16), fill=1.0,
     spreads heat laterally across fin tips and gaps. R1, R2 in K m^2/W. Initial state uniform at Tf, power step P.
     fill: hexadecane fraction of the gap volume (oelkers2026_fill). film: thickness (m) of a hexadecane film
     between fin tips and the graphite sheet (the paper notes the PCM also acts as the cold-side TIM); both fitted.
+    c_app: lumped heat capacity (J/K) of the apparatus on the heater side (heater, rubber spacer, housing), added to
+    the epoxy layer; Oelkers et al. IJHMT 2026 (doi:10.1016/j.ijheatmasstransfer.2026.128493) fitted 3 J/K.
     """
     hexa_full = hexa or oelkers2026_materials()[0]
     hexa = oelkers2026_fill(hexa_full, fill)
     cu = oelkers2026_materials()[1]
-    epoxy = Material("silver epoxy (effective)", rho=OELKERS_EPOXY_RHOCP / 1000.0, cp_s=1000.0, cp_l=1000.0,
+    rhocp = OELKERS_EPOXY_RHOCP + c_app / (OELKERS_FOOTPRINT * OELKERS_T_EPOXY)
+    epoxy = Material("silver epoxy (effective)", rho=rhocp / 1000.0, cp_s=1000.0, cp_l=1000.0,
                      k_s=OELKERS_T_EPOXY / R1, k_l=OELKERS_T_EPOXY / R1)
     pgs = Material("pyrolytic graphite sheet (assumed)", rho=1500.0, cp_s=800.0, cp_l=800.0,
                    k_s=OELKERS_K_PGS_THROUGH, k_l=OELKERS_K_PGS_THROUGH,
@@ -137,7 +140,7 @@ def oelkers2026_model(R1, R2, Tf, P, hexa=None, nx=16, ny=(2, 16, 16), fill=1.0,
 
 
 def oelkers2026_zth(R1, R2, Tf, P=OELKERS_P_FULL, hexa=None, nx=16, ny=(2, 16, 16), n_steps=400, fill=1.0, film=0.0,
-                    t_first=0.01, t_end=OELKERS_T_END, rising_T0=False, tau_T0=0.0):
+                    c_app=0.0, t_first=0.01, t_end=OELKERS_T_END, rising_T0=False, tau_T0=0.0):
     """Zth(t) = (T_heater_face - Tf)/P over a power step; returns (t, Zth) at the step ends.
 
     Log-spaced backward-Euler steps from t_first to t_end (first step 0 -> t_first). The heater-face
@@ -145,7 +148,7 @@ def oelkers2026_zth(R1, R2, Tf, P=OELKERS_P_FULL, hexa=None, nx=16, ny=(2, 16, 1
     side relaxes (time constant tau_T0 s, 0 = quasi-static, lagged one step) to Tf + 1.22 K * Q_out/27.42 W,
     a crude model of the measured cold-plate rise; Zth stays referenced to Tf, as in the dataset (T_h,0).
     """
-    model, grid, p_cell, flux = oelkers2026_model(R1, R2, Tf, P, hexa, nx, ny, fill, film)
+    model, grid, p_cell, flux = oelkers2026_model(R1, R2, Tf, P, hexa, nx, ny, fill, film, c_app)
     k0 = grid.props().k_s[0]
     corr = flux * grid.dy[0] / 2 / k0
     edges = np.concatenate([[0.0], np.geomspace(t_first, t_end, n_steps)])

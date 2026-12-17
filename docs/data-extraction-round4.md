@@ -76,6 +76,24 @@ Exact PCM fill mass; epoxy bond-line thickness; graphite-sheet thickness and res
 
 ---
 
+### 1b. Oelkers et al. IJHMT 261 (2026) 128493 (full text read locally, PDF not in git)
+doi:10.1016/j.ijheatmasstransfer.2026.128493. Same group and rig, but a different sample and a different experiment (h_eff
+varied with 1–5 layers of 0.025 mm polyimide tape instead of the graphite sheet). Its data are "available on request", so
+the Zenodo set (named TCPMT_Zth_data) belongs to another paper; keep the ITherm 2025 geometry for that set. [FULLTEXT]
+- Sample: 25.38 x 25.41 x 3.97 mm; 2.13 mm base; 1.84 mm finned region; gap 0.20 ± 0.01 mm, fin 0.195 ± 0.01 mm
+  (optical, 20 measurements); void fraction 0.51 ± 0.01; "fully impregnated" with PCM. So fill = 1 (hexadecane ≈ 0.47 g for
+  this sample; for the ITherm sample, gap fraction 0.625 gives ≈ 0.57 g).
+- Hexadecane (99 %), DSC at 2 °C/min, ASTM E793-06, three samples: T_m 17.3 ± 0.3 °C, L 233.1 ± 25 J/g, hysteresis
+  2.6 ± 0.2 °C. Table 1: k 0.143, cp 2200, rho 0.770, same for both phases (assumed).
+- Heater: Minco HK5163R157L12 polyimide film, 15.7 Ω, 20.75 V (27.4 W). Bonded with 1.8 g silver epoxy EPO-TEK H20E
+  (k 2.5 W/mK datasheet, 0.9 measured, their ref. [67]). 3/4-inch Buna-N rubber spacer on top, steel weight, 2.1 N/cm².
+- Thermocouples: 0.13 mm K-type, ±0.1 °C; T_h between heater and spreader, T_0 at the cold-plate interface.
+- Cold plate Wakefield-Vette 345-1424-ND (0.05 °C/W at 4 L/min); chiller 14.8 L/min, ±0.1 °C. Pyrolytic graphite sheet
+  Panasonic EYGS091210 (low contact resistance above 1.7 N/cm²).
+- 0-D model needed a lumped apparatus capacity of 3 J/K (heater, rubber, housing; "the heater delivers heat
+  bidirectionally"), else it melted too early. Used in `pcmsim.benchmarks` as `c_app`.
+- h_eff range studied 500–5000 W/m²K; the h_eff sets the pulse length over which the PCC beats an equal-volume Cu block.
+
 ## 2. MPCS laminar heat-transfer enhancement
 
 ### What was found
