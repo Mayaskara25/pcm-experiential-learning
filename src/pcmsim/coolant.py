@@ -271,6 +271,19 @@ class CooledGPU:
     def T_fluid(self) -> np.ndarray:
         return np.asarray(self.coolant.temperature(self.h_f))
 
+    def set_inlet_enthalpy(self, h_in: float) -> None:
+        """Change the coolant inlet enthalpy (J/kg) seen by the next step; stored state is untouched."""
+        self.h_in = float(h_in)
+        self.T_in = float(self.coolant.temperature(self.h_in))
+
+    def set_inlet(self, T_in: float) -> None:
+        """Change the coolant inlet temperature (deg C) seen by the next step."""
+        self.set_inlet_enthalpy(float(self.coolant.enthalpy(T_in)))
+
+    def stored_energy(self) -> float:
+        """Solids plus coolant held in the channels, real J (enthalpy reference as in the solver and T_REF)."""
+        return sum(c.model.stored_energy() for c in self.cases) / self.ps + self.m_f * float(np.sum(self.h_f))
+
     def _set_workload(self, workload) -> None:
         # each segment carries 1/n_seg of the GPU power
         n = self.n_seg

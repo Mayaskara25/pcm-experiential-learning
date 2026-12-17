@@ -22,6 +22,8 @@ This README is the hand-off document. It says what has been decided, what exists
 | Validation vs Oelkers 2026 (experiment) | Dataset downloaded (not in git); blocked on spreader geometry | `data/benchmarks/oelkers2026/`, `docs/validation.md` |
 | Validation vs Hoe 2022 single-melt optimum | Not started (needs the formula from the paper) | |
 | Coolant/slurry model | Done: segmented channel coupled to 2D stacks, equal-pumping-power solver, Shah & London correlations, Nu-enhancement break-even study | `coolant.py`, `scripts/compare_coolants.py`, `scripts/slurry_breakeven.py` |
+| Coolant loop + PCM tank model | Done | `loop.py`, `scripts/loop_buffer_study.py` |
+| Supercooling (nucleation hysteresis) | Done | `solver.py`, `tests/test_supercooling.py` |
 | Anisotropic k and aligned-fibre composites | Done | `materials.py`, `tests/test_anisotropy.py` |
 | Material property table | Placeholders only; every PCM row is `unverified`/`placeholder` | `data/materials/properties.csv` |
 | Benchmark data | Not started (team task) | `data/benchmarks/` |
@@ -158,11 +160,12 @@ Speed: one PCM-vs-copper comparison (4 periodic runs) takes about 2 s; the 30-po
 ## Model notes and known gaps
 
 - Slurry vs water (2026-12-17, placeholder particle properties, 800 mm² die, 700 W bursts, 50 channels 0.3 x 2 mm, water 1.5 L/min, Shah & London laminar correlations): at equal pumping power a slurry with no Nu enhancement is 0.1–4.6 K hotter at the junction (worse with higher particle fraction). Break-even needs a Nu enhancement of only 1.0–1.3x, and at 1.5x it wins by 2–10 K, so the outcome rests on the near-wall melting enhancement, which has no validated correlation here. The coolant spends milliseconds in the cold plate, so for bursts of 10 s and longer the slurry acts as a steady heat-capacity gain, not a transient buffer; any burst buffering would have to come from the loop/reservoir volume (not modelled). Run `scripts/slurry_breakeven.py`.
+- Coolant loop (2026-12-17, `scripts/loop_buffer_study.py`; HX eps 0.7 to 30 °C facility water, 0.1 L pipes, 0.5 L reservoir, placeholder PCM): a PCM tank in the loop cuts the burst peak by up to about 1.8 K at 300–1200 s periods and holds the junction below (steady peak − 1 K) up to about 4x longer after a 700 W step (579 s vs 155 s); at 10–60 s periods nothing in the loop helps (inlet swing < 1.5 K). A slurry throughout the loop is worse than water in every case (+0.4 to +1.7 K). Band placement and capsule UA (5–80 W/K) are assumptions.
 
 - Geometry: half unit cell of a finned buffer layer (copper fin + PCM) between die/TIM and lid, uniform heating, cold plate as an effective h on the lid. Default dimensions in `cases.GPUStack` are assumptions, not product data.
 - Early finding (placeholder properties): a PCM layer in series with the heat path loses to copper by 5–60 K at cold-plate h (5e4 W/m²K), because its conduction penalty outweighs the buffering. A bounded window where PCM wins by a few K appears at h about 3e3 W/m²K with partial melting (see `demo_dT_map_h3e+03.png`). This is the N1 map working; re-run once properties are verified.
 - Melting-point window (`design.melting_window`) is a 1D estimate; the 2D runs check it.
-- Not yet modelled: supercooling (column exists, solver ignores it), solid-solid PCMs are treated as melting with no volume change, natural convection, contact resistance between fins and PCM.
+- Not yet modelled: solid-solid PCMs are treated as melting with no volume change, natural convection, contact resistance between fins and PCM.
 
 ## Next step
 
