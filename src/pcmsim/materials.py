@@ -23,7 +23,7 @@ class Material:
     rho: float  # kg/m^3, one value for both phases (no expansion)
     cp_s: float  # J/(kg K)
     cp_l: float
-    k_s: float  # W/(m K)
+    k_s: float  # W/(m K); through-plane (y) value when kx_factor != 1
     k_l: float
     L: float = 0.0  # J/kg
     T_s: float = 0.0  # solidus, deg C
@@ -31,6 +31,7 @@ class Material:
     T_supercool: float = 0.0  # K below T_s before freezing starts (not yet used by the solver)
     status: str = ""
     source: str = ""
+    kx_factor: float = 1.0  # k_x / k_y, applied to solid and liquid; 1 = isotropic
 
     @property
     def is_pcm(self) -> bool:
@@ -62,6 +63,8 @@ def load_library(path: Path | None = None) -> dict[str, Material]:
         for row in csv.DictReader(f):
             nums = {k: float(row[k]) for k in
                     ("rho", "cp_s", "cp_l", "k_s", "k_l", "L", "T_s", "T_l", "T_supercool")}
+            if row.get("kx_factor"):  # optional column, default isotropic
+                nums["kx_factor"] = float(row["kx_factor"])
             lib[row["name"]] = Material(name=row["name"], status=row["status"],
                                         source=row["source"], **nums)
     return lib
@@ -135,6 +138,40 @@ def composite(pcm: Material, filler: Material, phi: float, k_model: str = "maxwe
     )
 
 
+def aligned_fibre_composite(matrix: Material, fibre: Material, phi: float, axis: str = "y",
+                            k_fibre_axial: float | None = None,
+                            k_fibre_transverse: float | None = None,
+                            transverse_model: str = "maxwell_eucken",
+                            name: str | None = None) -> Material:
+    """Matrix + unidirectionally aligned fibres at volume fraction phi (anisotropic k).
+
+    Along the fibre axis the parallel (rule of mixtures) model applies with
+    k_fibre_axial; across it the chosen model is used with k_fibre_transverse.
+    These are the standard unidirectional-composite bound pair. Fibre k
+    defaults to the fibre material's k_s. axis="y" is through-plane (vertical)
+    fibres, "x" is in-plane. Density, cp and latent heat follow `composite`.
+    """
+    if axis not in ("x", "y"):
+        raise ValueError("axis must be 'x' or 'y'")
+    if not 0.0 <= phi < 1.0:
+        raise ValueError("phi must be in [0, 1)")
+    ka = fibre.k_s if k_fibre_axial is None else k_fibre_axial
+    kt = fibre.k_s if k_fibre_transverse is None else k_fibre_transverse
+    base = composite(matrix, fibre, phi, k_model="parallel",
+                     name=name or f"{matrix.name}+{phi:.0%} {fibre.name} fibres ({axis})")
+
+    def pair(km):
+        return effective_k(km, ka, phi, "parallel"), effective_k(km, kt, phi, transverse_model)
+
+    (ax_s, tr_s), (ax_l, tr_l) = pair(matrix.k_s), pair(matrix.k_l)
+    # solver convention: k_s, k_l are the y values, kx_factor = k_x / k_y
+    ky_s, ky_l, kx_s = (ax_s, ax_l, tr_s) if axis == "y" else (tr_s, tr_l, ax_s)
+    # one ratio serves both phases; it is taken from the solid, so the liquid
+    # k_x is exact only when the solid and liquid ratios agree
+    return replace(base, k_s=ky_s, k_l=ky_l, kx_factor=kx_s / ky_s,
+                   source=f"aligned-fibre composite of {matrix.name} and {fibre.name}")
+
+
 # --- per-cell property arrays and enthalpy relations ---------------------------
 
 class CellProps:
@@ -148,6 +185,7 @@ class CellProps:
 
         self.rho, self.cp_s, self.cp_l = col("rho"), col("cp_s"), col("cp_l")
         self.k_s, self.k_l, self.L = col("k_s"), col("k_l"), col("L")
+        self.kx_factor = col("kx_factor")
         self.T_s, self.T_l = col("T_s"), col("T_l")
         self.is_pcm = self.L > 0
         dT = np.maximum(self.T_l - self.T_s, _MUSHY_MIN)
@@ -178,3 +216,8 @@ class CellProps:
 
     def conductivity(self, fl):
         return self.k_s + fl * (self.k_l - self.k_s)
+
+    def conductivity_xy(self, fl):
+        """(kx, ky) arrays; ky is the through-plane value, kx = kx_factor * ky."""
+        ky = self.conductivity(fl)
+        return self.kx_factor * ky, ky
