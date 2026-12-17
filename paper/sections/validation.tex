@@ -14,6 +14,26 @@ are reproduced: the optimum PCM fraction is about 0.5 for 10~s pulses, moves to 
 layers, and copper alone becomes optimal when the off-time is halved. (The figure legend's AR~1:10 and 2:5 labels
 appear interchanged relative to their Fig.~9; we matched curves by value.)
 
+\subsection{Closed-form optimum: Hoe et al. 2022}
+Hoe et al.~\cite{hoe2022} give the metal fraction that minimises the heated-face temperature at a time $t'$ for a single
+melt under constant flux: the lower of a rate-limited value $(k_m-2k_p)/(2(k_m-k_p))$ and a volume-limited value
+$1-q_0t'/(y_fL_{v})$, from a quasi-steady analysis that neglects sensible heat. With their materials (octadecane/AlSi12,
+5~mm, 7.3~W\,cm$^{-2}$) our solver confirms the rate-limited optimum to within one grid step and 0.06~K
+(Fig.~\ref{fig:hoe}a). In the volume-limited regime the true optimum has 0.07--0.09 more metal, and the formula's choice
+is 0.8--5.9~K hotter, because the sensible heat it neglects delays exhaustion of the PCM. Under repeated pulses
+(Singh's cases, Fig.~\ref{fig:hoe}b) the formula's 0.5 holds when the PCM fully refreezes (within 1~K of the cyclic
+optimum), but once the off-time is cut to 75\,\% or 50\,\% the optimum moves to 15\,\% PCM and to copper alone, and the
+single-melt choice costs 1.1--3.9 and 4.1--7.6~K. A design rule for bursty loads must therefore carry the refreeze time.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/hoe2022_check.pdf}
+\caption{(a) Single melt: heated-face temperature at $t'$ against metal fraction (our solver) and the closed-form
+optimum of \cite{hoe2022} (triangles). (b) Ten pulses, 10~mm case of \cite{singh2021}: the cyclic optimum leaves 0.5
+as the off-time shrinks.}
+\label{fig:hoe}
+\end{figure}
+
 \subsection{Experiment: Oelkers et al. 2026 thermal impedance}
 The open dataset of \cite{oelkers2026data} gives measured $Z_\mathrm{th}(t)$ of a micro-skived copper heat spreader filled
 with hexadecane under a power step, with a no-melting reference ($T_f=25$~\si{\celsius}) and melting cases at 0.43--4.25~W\,cm$^{-2}$

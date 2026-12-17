@@ -49,6 +49,34 @@ phi 0.9). The legend's "AR 1:10" and "AR 2:5" labels appear swapped relative to 
 2:5 values); we assign heights from the data, i.e. from the Fig. 9 match. Worth noting in the paper as an erratum-level
 remark, not a model issue.
 
+## Hoe et al. 2022 single-melt optimum — done 2026-12-17
+Source: Hoe, Barako, Tamraparni, Zhang, Elwany, Felts, Shamberger, Appl. Therm. Eng. 209 (2022) 118235,
+doi:10.1016/j.applthermaleng.2022.118235, full text from NSF PAR 10344206. Cartesian, applied flux, minimise heated-face
+T at t' (their 3.3.1): metal fraction = min(rate limited (k_m − 2k_p)/(2(k_m − k_p)) [Eq. 17], volume limited
+1 − q0 t'/(y_f L_v,PCM) [Eq. 19]). Assumptions: homogeneous composite with parallel k, quasi-steady front (Ste ≪ 1),
+start at T_m, single melt. Run `python scripts/hoe2022_check.py` (~5 min); `results/hoe2022_check.csv`.
+
+A. Single melt, their materials (octadecane / AlSi12, Table 1), 5 mm, 7.3 W/cm², our 1D solver from T_m, 0.025 steps:
+| t' (s) | Hoe rate / vol | Hoe optimum | ours | T at ours / at Hoe (°C) |
+|---|---|---|---|---|
+| 2 | 0.499 / 0.832 | 0.499 | 0.525 | 30.82 / 30.82 |
+| 4 | 0.499 / 0.664 | 0.499 | 0.525 | 33.38 / 33.40 |
+| 6 | 0.499 / 0.497 | 0.497 | 0.525 | 35.72 / 35.78 |
+| 8 | 0.499 / 0.329 | 0.329 | 0.400 | 38.85 / 39.68 |
+| 10 | 0.499 / 0.161 | 0.161 | 0.250 | 44.63 / 50.51 |
+Rate-limited regime: formula confirmed (within one grid step, < 0.06 K). Volume-limited regime: the true optimum has
+0.07–0.09 more metal, and the formula's choice costs 0.8–5.9 K. Cause: the formula ignores sensible heat (QSS); at these
+rises (~10–17 K) the metal and liquid store a fifth of the latent capacity, which delays exhaustion, so more metal
+can be afforded. The formula is conservative on PCM volume, not on temperature.
+
+B. Repeated pulses (Singh 2021 n-eicosane/Cu, 10 cycles, PCM fraction in 0.05 steps). Hoe predicts PCM 0.5 for every
+Singh case (energy per pulse scales with height, so the volume limit is 0.58 metal for all three heights and the rate limit, 0.5, is lower).
+- Full OFF-time (complete refreeze): cyclic optimum PCM 0.30–0.75, Hoe's 0.5 costs 0–1.0 K (curves are flat).
+- OFF-time 75 %: optimum PCM 0.15 everywhere; Hoe's 0.5 costs 1.1–3.9 K.
+- OFF-time 50 %: optimum is copper only (PCM 0); Hoe's 0.5 costs 4.1–7.6 K.
+So the single-melt optimum holds while the PCM fully refreezes between pulses and fails, increasingly, once it does not:
+the design rule must include the OFF-time, which is the point of the cyclic analysis (and of our GPU maps).
+
 ## Trace import check
 `data/traces/laptop_idle_30s.csv`: 30 s of GTX 1650 nvidia-smi at 200 ms (137 samples, median spacing 0.21 s, 1–10 W).
 `load_nvidia_smi`, `resample` (1 s) and `scale` (150–700 W) all work on it.
