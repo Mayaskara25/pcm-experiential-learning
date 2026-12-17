@@ -163,7 +163,6 @@ Speed: one PCM-vs-copper comparison (4 periodic runs) takes about 2 s; the 30-po
 - Early finding (placeholder properties): a PCM layer in series with the heat path loses to copper by 5–60 K at cold-plate h (5e4 W/m²K), because its conduction penalty outweighs the buffering. A bounded window where PCM wins by a few K appears at h about 3e3 W/m²K with partial melting (see `demo_dT_map_h3e+03.png`). This is the N1 map working; re-run once properties are verified.
 - Melting-point window (`design.melting_window`) is a 1D estimate; the 2D runs check it.
 - Not yet modelled: supercooling (column exists, solver ignores it), solid-solid PCMs are treated as melting with no volume change, natural convection, contact resistance between fins and PCM.
-- `workloads.load_nvidia_smi` is untested on a real trace file.
 
 ## Next step
 

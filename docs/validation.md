@@ -38,7 +38,16 @@ mean |diff| 0.32 C, max |diff| 1.68 C over 21 points
 ```
 
 Reproduced trends: optimum PCM fraction about 0.5 at t_on = 10 s; shifts to more metal (0.25) for t_on = 2 s and the 10 mm layer;
-pure-PCM-rich composites fail for short pulses in tall layers. Fig. 11 (reduced OFF-time) not yet run (`off_fraction=0.75/0.5`).
+pure-PCM-rich composites fail for short pulses in tall layers.
+
+Fig. 11 (reduced OFF-time, t_on = 10 s assumed): our values in `data/benchmarks/singh2021/fig11_ours.csv`
+(`scripts/singh2021_fig11.py`). Best PCM fraction moves 0.5 -> 0.25 -> 0 (copper only) as OFF-time drops 100 -> 75 -> 50 %
+of t_off,h, for all three heights. This matches the paper's stated conclusion that copper alone is optimal at short OFF-times.
+Numeric comparison waits for Fig. 11 to be digitized.
+
+## Trace import check
+`data/traces/laptop_idle_30s.csv`: 30 s of GTX 1650 nvidia-smi at 200 ms (137 samples, median spacing 0.21 s, 1–10 W).
+`load_nvidia_smi`, `resample` (1 s) and `scale` (150–700 W) all work on it.
 
 ## Level 3b: experiment, Oelkers et al. 2026 Zth dataset — blocked on geometry
 Downloaded from Zenodo (doi:10.5281/zenodo.23852372, CC-BY-4.0) to `data/benchmarks/oelkers2026/` (not in git, 240 MB).
