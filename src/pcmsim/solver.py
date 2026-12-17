@@ -122,7 +122,7 @@ class Model:
 
     def _build_boundaries(self):
         """Per boundary face: cell index, area-weighted 'h' (inf for Dirichlet), T_b, half distance."""
-        cells, area, half, hval, Tb = [], [], [], [], []
+        cells, area, half, hval, Tb, xn = [], [], [], [], [], []
         for b in self.boundaries:
             idx, a, d, coord, size = _edge_cells(self.grid, b.side)
             w = _span_weights(coord, size, b.span)
@@ -132,10 +132,12 @@ class Model:
             half.append(d[keep])
             hval.append(np.full(keep.sum(), np.inf if b.kind == "dirichlet" else b.h))
             Tb.append(np.full(keep.sum(), b.T))
+            xn.append(np.full(keep.sum(), b.side in ("left", "right")))
         cat = (lambda xs: np.concatenate(xs)) if cells else (lambda xs: np.zeros(0))
         self._b_cell = cat(cells).astype(int)
         self._b_area, self._b_half = cat(area), cat(half)
         self._b_h, self._b_T = cat(hval), cat(Tb)
+        self._b_xnormal = cat(xn).astype(bool)  # left/right faces conduct with kx
 
     def _build_sources(self):
         self._src = []
@@ -160,10 +162,13 @@ class Model:
 
     # --- per-iteration assembly ------------------------------------------------
 
-    def _conductances(self, k):
-        gx = self._x_area / (self._x_da / k[self._xa] + self._x_db / k[self._xb])
-        gy = self._y_area / (self._y_da / k[self._ya] + self._y_db / k[self._yb])
-        r = self._b_half / k[self._b_cell]
+    def _conductances(self, ky, kx=None):
+        """Face conductances (W/K); kx defaults to ky (isotropic)."""
+        kx = ky if kx is None else kx
+        gx = self._x_area / (self._x_da / kx[self._xa] + self._x_db / kx[self._xb])
+        gy = self._y_area / (self._y_da / ky[self._ya] + self._y_db / ky[self._yb])
+        kb = np.where(self._b_xnormal, kx[self._b_cell], ky[self._b_cell])
+        r = self._b_half / kb
         with np.errstate(divide="ignore"):
             gb = self._b_area / (r + np.where(np.isinf(self._b_h), 0.0, 1.0 / self._b_h))
         return np.concatenate([gx, gy]), gb
@@ -186,8 +191,8 @@ class Model:
         bc = self._b_cell
         converged = False
         for it in range(1, self.max_iter + 1):
-            k = self.props.conductivity(self.props.liquid_fraction(H))
-            g, gb = self._conductances(k)
+            kx, ky = self.props.conductivity_xy(self.props.liquid_fraction(H))
+            g, gb = self._conductances(ky, kx)
             C = self.props.capacity(H)
             diag = self.V * C / dt
             diag = diag + np.bincount(np.concatenate([self._xa, self._ya]), g, n) \
@@ -227,8 +232,8 @@ class Model:
 
     def boundary_heat_out(self) -> float:
         """Current heat leaving through Robin/Dirichlet boundaries (W)."""
-        k = self.props.conductivity(self.liquid_fraction())
-        _, gb = self._conductances(k)
+        kx, ky = self.props.conductivity_xy(self.liquid_fraction())
+        _, gb = self._conductances(ky, kx)
         return float(np.sum(gb * (self.T[self._b_cell] - self._b_T)))
 
 

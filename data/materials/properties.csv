@@ -11,3 +11,4 @@ erythritol,pcm,1400,1380,2760,0.73,0.33,340000,117,119,40,unverified,"Sugar alco
 gallium,pcm,6000,370,397,33.5,24,80100,29.6,29.9,10,unverified,"Metallic PCM; supercooling is sample dependent; verify"
 fields_metal,pcm,7880,285,285,19,19,25000,61,63,2,unverified,"Bi-In-Sn eutectic; take values from Maiorine 2025 (ITherm) before use"
 neopentyl_glycol,pcm,1060,2000,2000,0.2,0.2,120000,40,48,0,unverified,"Solid-solid PCM; 'liquid' columns mean the high-temperature solid phase"
+pitch_carbon_fibre,filler,2200,710,710,500,500,0,0,0,0,placeholder,"Placeholder pitch-based carbon fibre: axial k several hundred W/mK (500 used); transverse k about 10 W/mK (not in this table; pass k_fibre_transverse to aligned_fibre_composite). Not a datasheet value."
