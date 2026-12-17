@@ -75,10 +75,10 @@ h_eff fits at 4.5–4.6e4 W/m²K in all three, R_s 0.26–0.30 K/W, C_s 56–77 
 T_amb to its 10 °C bound with C_2 R_2 ≈ 95 min, i.e. it is absorbing the fan curve (fan speed is not reported) and the CPU
 share. So: die-side transient is well captured (fast bursts within 1 K), the sink side is a fitted lump, not physics.
 
-What-ifs on the measured power trace with the whole-trace fit (placeholder paraffin, `results/gtx1650_llm_whatif.csv`):
+What-ifs on the measured power trace with the whole-trace fit (RT44HC datasheet properties, melting range shifted; `results/gtx1650_llm_whatif.csv`):
 - 1 mm finned paraffin (30 % Cu) between grease and contact block: +8.2 to +8.3 K on the peak for any T_m 35–60 °C;
   1 mm of copper there: +0.4 K. Same verdict as the data-center stack: latent heat in series with the die loses at real flux.
-- 10 g / 30 g paraffin on the heat-sink node (UA 2 W/K assumed): −2.3 K / −2.8 K at best, only when T_m sits at the sink
+- 10 g / 30 g paraffin on the heat-sink node (UA 2 W/K assumed): −2.4 K / −2.9 K at best, only when T_m sits at the sink
   temperature (43–46 °C), not near the die temperature; < 0.5 K otherwise.
 
 ## Level 3b: experiment, Oelkers et al. 2026 Zth dataset — done 2026-12-17 (qualitative agreement)

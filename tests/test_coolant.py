@@ -106,3 +106,13 @@ def test_nu_factor_scales_h():
     c2 = replace(WATER, nu_factor=2.0)
     assert PLATE.h_conv(c2) == pytest.approx(2 * PLATE.h_conv(WATER))
     assert PLATE.h_eff(c2, STACK.die_area) == pytest.approx(2 * PLATE.h_eff(WATER, STACK.die_area))
+
+
+def test_mpcm_particle_from_datasheet_core():
+    from pcmsim.coolant import mpcm_particle
+    from pcmsim.materials import load_library
+    core = load_library()["rt35hc"]
+    p = mpcm_particle(core, core_fraction=0.85)
+    assert abs(p["L_p"] - 0.85 * core.L) < 1e-9
+    assert core.rho < p["rho_p"] < 1100.0  # shell is denser than paraffin
+    assert p["k_p"] == 0.2

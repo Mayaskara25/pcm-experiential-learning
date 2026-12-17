@@ -13,3 +13,13 @@ data/benchmarks/oelkers2026/*.zip
 
 # copyrighted papers (read locally, not redistributed)
 *.pdf
+
+# LaTeX build files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+!paper/main.pdf
+!paper/figs/*.pdf

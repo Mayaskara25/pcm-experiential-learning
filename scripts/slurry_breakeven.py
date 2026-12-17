@@ -31,7 +31,8 @@ import matplotlib.pyplot as plt
 from scipy.optimize import brentq
 
 from pcmsim.cases import GPUStack
-from pcmsim.coolant import WATER, ColdPlate, CooledGPU, flow_for_pumping_power, run_periodic_cooled, slurry
+from pcmsim.materials import load_library
+from pcmsim.coolant import WATER, ColdPlate, mpcm_particle, CooledGPU, flow_for_pumping_power, run_periodic_cooled, slurry
 from pcmsim.workloads import SquareWave
 
 OUT = Path(__file__).resolve().parents[1] / "results"
@@ -44,7 +45,8 @@ NU_FIXED = (1.0, 1.5, 2.0)
 NU_BRACKET = (0.5, 8.0)
 NU_XTOL = 0.01
 N_SEG = 4
-PARTICLE = dict(rho_p=900.0, cp_p=2000.0, k_p=0.2, L_p=180e3)
+# microcapsules with a Rubitherm RT35HC core (datasheet L, rho, cp); shell and core fraction assumed
+PARTICLE = mpcm_particle(load_library()["rt35hc"])
 PER = dict(n_seg=N_SEG, tol=0.02)
 
 

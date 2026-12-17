@@ -1,0 +1,76 @@
+\section{Introduction}
+GPUs that train and serve large models draw power in bursts. Compute phases alternate with communication and
+data-loading phases on time scales from milliseconds to minutes, and the swings are large enough to show up on the
+grid side \cite{choukse2025}. Each burst raises the junction temperature; the peak sets the throttling margin, and the
+cycling adds thermomechanical stress. Latent heat is the obvious buffer: a phase-change material (PCM) that melts during
+a burst and refreezes in between absorbs energy at nearly constant temperature.
+
+PCM buffering of pulsed electronics loads is a mature topic. Cyclic and pulsed PCM heat sinks have been analysed since at
+least 2012 \cite{saha2012,stupar2012}, including the need to refreeze between pulses and the load-dependent optimum
+filler fraction \cite{singh2021}. Thermal-impedance measurements now resolve how composites respond to pulse trains
+\cite{lago2023,oelkers2026}, and ``computational sprinting'' used PCM to let mobile processors exceed their sustained power
+for seconds \cite{raghavan2012,shao2014}. At the facility scale, PCM has been proposed to shift data-centre cooling load
+over hours \cite{skach2015}. Separately, microencapsulated phase-change slurries (MPCS) have been studied as coolants
+with enhanced heat capacity, recently for electronics cold plates \cite{dave2026}.
+
+What is missing is a comparison \emph{on equal terms} for the device that matters now: a liquid-cooled data-centre GPU
+under bursty load. A cold plate gives an effective heat-transfer coefficient of order $10^4$--$10^5$~W\,m$^{-2}$\,K$^{-1}$
+at the die, far above the natural or forced air convection of most PCM heat-sink studies. In that regime any layer in
+series with the die costs conduction, and any additive in the coolant costs pumping power. We therefore ask:
+\emph{where in a liquid-cooled GPU stack should latent heat go, if anywhere?} We compare three placements against copper
+and water: (i) a finned PCM layer between the thermal interface material (TIM) and the lid, against equal-volume and
+equal-mass copper; (ii) an MPCS coolant in the cold plate at equal pumping power; and (iii) a PCM tank in the coolant
+loop.
+
+Contributions:
+\begin{itemize}
+\item an open, verified 2D enthalpy solver coupled to a segmented coolant-channel model and a lumped loop model;
+\item validation at four levels: analytic (Stefan), code-to-code against \cite{singh2021} (69 points, mean
+  0.2--0.3~\si{\celsius}), an open experimental thermal-impedance dataset \cite{oelkers2026data}, and a real GPU (GTX~1650)
+  running a local large-language-model (LLM) workload at about 25~W\,cm$^{-2}$;
+\item maps of where a PCM layer beats copper across cold-plate $h$, burst period, duty, fin fraction and melting point,
+  with datasheet PCM properties;
+\item the slurry break-even Nusselt enhancement at equal pumping power, and the limits of loop-level storage.
+\end{itemize}
+
+\section{Models}
+\subsection{Enthalpy solver}
+Heat conduction with phase change is solved in volumetric-enthalpy form,
+\begin{equation}
+\frac{\partial H}{\partial t} = \nabla\cdot(k\nabla T), \qquad T = T(H),
+\end{equation}
+on a cell-centred finite-volume grid with backward-Euler time stepping. The nonlinear $H(T)$ is handled with the
+Voller--Swaminathan linearisation \cite{voller1991}: each iteration solves for $T$ with $H\approx H_k + C_k(T-T_k)$,
+then updates $H$ and resets $T=T(H)$. Latent heat is released linearly over a mushy range $[T_s,T_l]$; conductivity
+follows the local liquid fraction (lagged one iteration), face conductances are harmonic means, and anisotropic
+materials carry a ratio $k_x/k_y$. Optional thermal contact resistances are added on faces between named material pairs.
+Supercooling is represented by a per-cell nucleation flag (liquid cells follow the extended liquid branch until
+$T<T_s-\Delta T_{sc}$). The energy residual $\sum V\Delta H - (Q_{in}-Q_{out})\Delta t$ is logged every step.
+
+\subsection{GPU stack}
+The stack is a symmetric half unit cell of a finned buffer layer: die (0.75~mm Si), TIM (50~\textmu m,
+$k=5$~W\,m$^{-1}$K$^{-1}$), buffer (copper fin of half-width $f\,p/2$ beside PCM, pitch $p=0.3$~mm), copper lid (1~mm),
+and an effective $h_\mathrm{eff}$ to the coolant at 35~\si{\celsius} on top of the lid. Heating is uniform over an
+800~mm$^2$ die, with 150~W idle and 700~W bursts. The baselines are the same stack with the buffer replaced by
+equal-volume copper, equal-mass copper, or nothing. Each case starts at the steady state for the mean power and is
+cycled until successive peaks change by less than 0.05~K (periodic steady state).
+
+\subsection{Coolant channel, slurry and loop}
+The cold plate is 50 rectangular channels ($0.3\times2$~mm, 28~mm long) split into segments along the flow; each
+segment is a 1D energy balance coupled to a 2D stack. Friction factor and Nusselt number are the laminar rectangular-duct
+values of Shah and London \cite{shah1978}. Water at 1.5~L\,min$^{-1}$ gives $Re\approx490$ and
+$h_\mathrm{eff}\approx4.6\times10^4$~W\,m$^{-2}$K$^{-1}$ per die area. The slurry has volume-averaged density, mass-averaged
+sensible $c_p$ plus an apparent latent term $\eta\,w_p L_p/(T_l-T_s)$ inside its melting band, Maxwell--Eucken
+conductivity and Thomas viscosity \cite{thomas1965}; $\eta$ is the fraction of particle latent heat absorbed in the
+plate and $\mathrm{Nu}$ is multiplied by an enhancement factor $F_\mathrm{Nu}$. Its flow is solved so the pumping power equals
+that of water. The melting band is placed inside the idle--burst outlet temperature window. The loop model adds pipes,
+a mixed reservoir (optionally with encapsulated PCM exchanging heat through a conductance $UA$) and an
+$\varepsilon$-NTU heat exchanger to 30~\si{\celsius} facility water.
+
+\subsection{Materials}
+PCM properties come from manufacturer datasheets (Rubitherm RT35HC, RT44HC, RT55, RT70HC, version 21.01.2026
+\cite{rubitherm}) and measurements (Field's metal \cite{maiorine2025}). The datasheet ``heat storage capacity'' combines
+latent and sensible heat over a 15~K window, so we use $L = Q_{15\,\mathrm{K}} - c_p\cdot15$~K (e.g.\ 230~kJ\,kg$^{-1}$ for
+RT70HC); density is the mean of the solid and liquid values. For the melting-point study (M1) the RT70HC properties are
+kept and the melting range is shifted, i.e.\ a hypothetical grade of the same class. Slurry particles are microcapsules
+with an RT35HC core (85~wt\%) and an assumed shell (1100~kg\,m$^{-3}$), giving $L_p=178.5$~kJ\,kg$^{-1}$.

@@ -7,7 +7,7 @@ then ask where latent heat would help on that measured workload.
 2. Predict the long burst and the cool-down blind; report RMS and peak error.
 3. What-ifs on the same measured power trace with the fitted laptop: (a) a 1 mm finned PCM layer between
    TIM and contact block vs 1 mm of copper (series placement), (b) PCM on the heat-sink node (parallel
-   placement, UA assumed). Placeholder paraffin properties, melting point swept.
+   placement, UA assumed). RT44HC datasheet properties, melting point swept.
 Writes results/gtx1650_llm_*.csv/png.
 """
 import csv
@@ -101,7 +101,7 @@ def main():
     cu = Buffer("solid", 1e-3, COPPER)
     tcu, _ = simulate(p, t, P, buffer=cu, T_die0=T[0])
     rows.append(dict(case="+1 mm copper (series)", T_m="", peak=tcu.max(), dpeak=tcu.max() - base_peak))
-    par = LIB["paraffin_70"]
+    par = LIB["rt44hc"]  # datasheet properties; melting range shifted per case
     T_hi = float(np.percentile(T, 99))
     for Tm in np.arange(T_hi - 25, T_hi + 1, 5):
         pcm = par.with_melting_point(float(Tm))

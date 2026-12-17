@@ -1,0 +1,23 @@
+# N1 with real materials at their own melting points: RT55 and RT70HC (Rubitherm datasheets) and Field's
+# metal (Maiorine 2025, measured), finned 30 % Cu, three thicknesses. 432 points.
+stack:
+  pitch: 3.0e-4
+  T_coolant: 35.0
+buffer:
+  kind: finned
+  material: rt70hc
+  thickness: 1.0e-3
+  metal_fraction: 0.3
+workload:
+  P_idle: 150.0
+  P_burst: 700.0
+  period: 10.0
+  duty: 0.3
+run:
+  T_crit: 85.0
+sweep:
+  buffer.material: [rt55, rt70hc, fields_metal]
+  buffer.thickness: [0.5e-3, 1.0e-3, 2.0e-3]
+  stack.h_eff: [1.0e+4, 2.0e+4, 5.0e+4, 1.0e+5]
+  wave.period: [1.0, 10.0, 60.0, 300.0]
+  wave.duty: [0.1, 0.3, 0.6]

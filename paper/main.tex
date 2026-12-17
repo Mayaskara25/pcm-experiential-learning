@@ -1,0 +1,75 @@
+% Conference-length draft. Two-column article layout close to IEEE conference style; to submit, switch to
+% \documentclass[conference]{IEEEtran} (not installed here) and drop the geometry/caption/times setup below.
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{times}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\sisetup{detect-all}
+
+\title{\bfseries Where Should the Latent Heat Go? Phase-Change Buffering of Bursty GPU Loads in Liquid-Cooled Stacks,
+with a Validated Enthalpy Model}
+\author{[Author names]\\ Department of [Department], R V College of Engineering, Bengaluru, India\\
+\small Draft of 2026-12-17. Code and data: [repository link]}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/intro_methods}
+\input{sections/validation}
+\input{sections/results}
+\input{sections/conclusion}
+
+\small
+\begin{thebibliography}{99}
+\bibitem{choukse2025} E.~Choukse \emph{et al.}, ``Power stabilization for AI training datacenters,'' arXiv:2508.14318, 2025.
+\bibitem{saha2012} S.~K. Saha and P.~Dutta, ``Thermal management of electronics using PCM-based heat sink subjected to
+  cyclic heat load,'' \emph{IEEE Trans. Compon. Packag. Manuf. Technol.}, vol.~2, pp.~464--473, 2012,
+  doi:10.1109/TCPMT.2011.2180021.
+\bibitem{stupar2012} A.~Stupar, U.~Drofenik, and J.~W. Kolar, ``Optimization of phase change material heat sinks for low
+  duty cycle high peak load power supplies,'' \emph{IEEE Trans. Compon. Packag. Manuf. Technol.}, vol.~2, pp.~102--115,
+  2012, doi:10.1109/TCPMT.2011.2168957.
+\bibitem{singh2021} A.~Singh, S.~Rangarajan, L.~Choobineh, and B.~Sammakia, ``Thermal management of electronics during
+  continuous and intermittent operation mode employing PCM-based heat sinks---numerical study,'' \emph{IEEE Trans. Compon.
+  Packag. Manuf. Technol.}, vol.~11, no.~11, pp.~1783--1791, 2021, doi:10.1109/TCPMT.2021.3108054.
+\bibitem{lago2023} J.~C. Lago, V.~Gonz\'alez Fern\'andez, M.~T. Barako, and P.~J. Shamberger, ``Thermal impedance and
+  dynamics of phase change materials under pulse train heating,'' in \emph{Proc. ITherm}, 2023,
+  doi:10.1109/ITherm55368.2023.10177585.
+\bibitem{oelkers2026} L.~H. Oelkers, S.~Kim, R.~C. McAfee, A.~A. Wilson, M.~Fish, and P.~J. Shamberger, ``Heat transfer
+  coefficient effect on thermal impedance of phase change composites,'' \emph{Int. J. Heat Mass Transf.}, vol.~261,
+  128493, 2026, doi:10.1016/j.ijheatmasstransfer.2026.128493.
+\bibitem{oelkers2026data} L.~H. Oelkers, R.~C. McAfee, M.~Fish, and P.~J. Shamberger, ``Thermal boundary conditions and the
+  limits of cumulative structure functions for phase change composites---data set,'' Zenodo, 2026,
+  doi:10.5281/zenodo.23852372.
+\bibitem{oelkers2025} L.~H. Oelkers, R.~C. McAfee, A.~A. Wilson, M.~Fish, and P.~J. Shamberger, ``Measurement of thermal
+  impedance in heterogeneous media,'' in \emph{Proc. ITherm}, 2025, doi:10.1109/ITherm55376.2025.11235688.
+\bibitem{raghavan2012} A.~Raghavan \emph{et al.}, ``Computational sprinting,'' in \emph{Proc. HPCA}, 2012, pp.~1--12,
+  doi:10.1109/HPCA.2012.6169031.
+\bibitem{shao2014} L.~Shao \emph{et al.}, ``On-chip phase change heat sinks designed for computational sprinting,'' in
+  \emph{Proc. SEMI-THERM}, 2014, pp.~29--34, doi:10.1109/SEMI-THERM.2014.6892211.
+\bibitem{skach2015} M.~Skach \emph{et al.}, ``Thermal time shifting: leveraging phase change materials to reduce cooling
+  costs in warehouse-scale computers,'' in \emph{Proc. ISCA}, 2015, pp.~439--449, doi:10.1145/2749469.2749474.
+\bibitem{dave2026} Dave, Manepalli, Mittakolu, Pullins, Barako, Graham, and Agonafer, ``Design of herringbone microchannels
+  for enhanced mixing in augmented cooling slurries,'' \emph{IEEE Trans. Compon. Packag. Manuf. Technol.}, early access,
+  2026, doi:10.1109/TCPMT.2026.3723697.
+\bibitem{voller1991} V.~R. Voller and C.~R. Swaminathan, ``General source-based method for solidification phase change,''
+  \emph{Numer. Heat Transf. B}, vol.~19, pp.~175--189, 1991, doi:10.1080/10407799108944962.
+\bibitem{shah1978} R.~K. Shah and A.~L. London, \emph{Laminar Flow Forced Convection in Ducts}. New York: Academic Press,
+  1978.
+\bibitem{thomas1965} D.~G. Thomas, ``Transport characteristics of suspension: VIII. A note on the viscosity of Newtonian
+  suspensions of uniform spherical particles,'' \emph{J. Colloid Sci.}, vol.~20, pp.~267--277, 1965,
+  doi:10.1016/0095-8522(65)90016-4.
+\bibitem{maiorine2025} K.~T. Maiorine, R.~C. McAfee, H.~M. Patel, A.~A. Wilson, and M.~C. Fish, ``Thermal characterization
+  of select metallic phase change materials for transient load thermal management,'' in \emph{Proc. ITherm}, 2025,
+  doi:10.1109/ITherm55376.2025.11235798.
+\bibitem{rubitherm} Rubitherm Technologies GmbH, ``Data sheets RT35HC, RT44HC, RT55, RT70HC,'' version 21.01.2026,
+  \url{https://www.rubitherm.eu}.
+\end{thebibliography}
+\end{document}

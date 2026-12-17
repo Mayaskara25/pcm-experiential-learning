@@ -123,6 +123,19 @@ def slurry(phi_p: float, rho_p: float, cp_p: float, k_p: float, L_p: float, T_s:
         latent=eta * w_p * L_p, T_s=T_s, T_l=T_l)
 
 
+def mpcm_particle(core, core_fraction: float = 0.85, rho_shell: float = 1100.0, cp_shell: float = 1500.0,
+                  k_shell: float = 0.2) -> dict:
+    """Particle properties (slurry kwargs rho_p, cp_p, k_p, L_p) for a microcapsule of PCM `core` (a Material).
+
+    core_fraction is the core MASS fraction (0.85 is typical of commercial MPCM; an assumption here).
+    The shell (melamine/PMMA-like, assumed values) adds mass but no latent heat; k_p is the shell value
+    because heat crosses the shell. Density by volume.
+    """
+    w = core_fraction
+    rho_p = 1.0 / (w / core.rho + (1 - w) / rho_shell)
+    return dict(rho_p=rho_p, cp_p=w * core.cp_l + (1 - w) * cp_shell, k_p=k_shell, L_p=w * core.L)
+
+
 # --- channel hydraulics -------------------------------------------------------------
 
 def poiseuille_rect(a: float) -> float:

@@ -1,0 +1,114 @@
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/validation.pdf}
+\caption{Validation. (a) Maximum base temperature against Singh et al.~\cite{singh2021} Figs.~9 and~11 (69 points).
+(b) Peak suppression of $Z_\mathrm{th}$ by melting, HeatFlux series of \cite{oelkers2026data}; the 4.25~W\,cm$^{-2}$ case
+sets the one fitted melting parameter, the rest are blind. (c) GTX~1650 temperature under local-LLM bursts; the model
+(two-node heat sink) is fitted left of the dashed line and predicts the 240~s burst and cool-down.}
+\label{fig:validation}
+\end{figure*}
+
+\section{Results}
+\subsection{A PCM layer in the heat path}
+Fig.~\ref{fig:map} maps the best finned-PCM layer (1~mm, best of five melting points 45--85~\si{\celsius} and three
+copper fin fractions 0.15--0.5) against 1~mm of copper, over $h_\mathrm{eff}=10^4$--$10^5$~W\,m$^{-2}$K$^{-1}$, burst
+periods 1--300~s and duties 0.1--0.6 (720 runs to periodic steady state). \textbf{The PCM layer is hotter than equal-volume
+copper at all 48 conditions}, by 2.0--9.2~K. The smallest penalty (2.0~K) occurs at $h_\mathrm{eff}=10^4$, 10~s period and
+10\,\% duty, where the copper stack already peaks at 116~\si{\celsius}, beyond any throttling limit; at cold-plate
+values $h_\mathrm{eff}\ge2\times10^4$ the penalty is at least 4.2~K, and at $5\times10^4$ and above at least 5.6~K.
+Three features explain it. First, the best fin fraction is always the largest one tried (0.5): the optimiser moves toward
+copper. Second, for periods of 60~s and longer the PCM melts fully in each burst and then only adds resistance, so the
+penalty saturates at about 9.1~K, the steady-state conduction penalty of the layer. Third, at 1~s the latent capacity
+is barely reached through the paraffin. Against equal-\emph{mass} copper, which is about half as thick, the PCM layer wins
+only at $h_\mathrm{eff}=10^4$ (by up to 2.4~K), again in the throttled regime.
+
+With real materials at their own melting points (Table~\ref{tab:placements}), RT55 and RT70HC layers of 0.5--2~mm lose to
+equal-volume copper by 9--28~K at every condition. Field's metal, whose conductivity (19.6~W\,m$^{-1}$K$^{-1}$) is two
+orders above paraffin, is the only buffer that ever wins: by 1.6--1.7~K at $h_\mathrm{eff}=2\times10^4$ in 2 of 144 cases
+(0.5~mm at 1~s/30\,\%, 2~mm at 10~s/10\,\%), and it loses by up to 12~K elsewhere.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/n1_map.pdf}
+\caption{Best finned PCM layer (RT70HC properties, melting point shifted; best of $T_m$ = 45--85~\si{\celsius} and fin
+fraction 0.15--0.5) minus equal-volume copper, peak junction temperature at periodic steady state. 800~mm$^2$ die,
+150~W idle, 700~W bursts, coolant 35~\si{\celsius}. Numbers: difference (K) and the best $T_m$; the best fin fraction
+was 0.5 everywhere. Positive (red) means copper is cooler.}
+\label{fig:map}
+\end{figure*}
+
+\subsection{Latent heat in the coolant}
+A slurry in the cold plate spends milliseconds in the channel, so for bursts of a second or longer it acts as a coolant
+with a larger heat capacity, not as a transient buffer. At equal pumping power and without heat-transfer enhancement
+($F_\mathrm{Nu}=1$) it is 0.03--4.8~K hotter than water (worse at higher particle fraction, because viscosity cuts the flow).
+It breaks even at $F_\mathrm{Nu}=1.0$--1.3 (Fig.~\ref{fig:coolant}a) and wins by 4--10~K at $F_\mathrm{Nu}=2$. The outcome
+therefore rests on near-wall melting enhancement, for which we found no validated correlation in straight rectangular
+microchannels; an apparent-heat-capacity estimate gives about 1.0--1.1 at GPU heat flux, i.e.\ break-even at best.
+Mixing-enhanced channels, with about 3.8 times the straight-channel $h$ \cite{dave2026}, are where a slurry could pay off.
+
+In the loop (Fig.~\ref{fig:coolant}b), a 0.5~L reservoir with 40~vol\,\% RT44HC capsules (0.26~kg, 58~kJ latent) lowers
+the burst peak by at most 1.8~K, and only for 300--1200~s periods; at 10--60~s nothing in the loop helps, because the
+coolant inlet swings by less than 1.5~K. Its real benefit is time: after a 150$\to$700~W step the junction stays more than 1~K
+below its steady peak for 618~s instead of 155~s with water. A slurry throughout the loop is worse than water in
+every case (+0.6 to +1.7~K).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/coolant_loop_trace.pdf}
+\caption{(a) Nusselt enhancement a slurry needs to match water at equal pumping power (RT35HC-core microcapsules, 700~W
+bursts at 30\,\% duty; $\eta$ = latent utilisation). (b) Peak change from storage in a 35~\si{\celsius} coolant loop,
+150/700~W square waves. (c) The measured GTX~1650 LLM trace scaled to 150--700~W: peak junction temperature against
+1~mm of copper for each buffer (1~mm, 30\,\% copper fins).}
+\label{fig:coolant}
+\end{figure*}
+
+\subsection{A measured AI workload}
+Scaled to 150--700~W, the recorded LLM trace (Fig.~\ref{fig:coolant}c) gives the same verdict as the square-wave map. Every
+1~mm paraffin layer, whatever its melting point, is 17.8--19.1~K hotter than 1~mm of copper, and Field's metal 5.9~K
+hotter, at $h_\mathrm{eff}=2\times10^4$--$10^5$. Removing the copper layer altogether is 0.8--1.9~K better still: at these
+time scales the copper's heat capacity does not repay its resistance. On the laptop itself (fitted two-node model, measured
+power), a 1~mm finned RT44HC-class layer under the copper block raises the peak by 8.2~K, while 10--30~g of RT44HC-class
+paraffin coupled to the heat-sink node ($UA=2$~W\,K$^{-1}$, assumed) lowers it by 2.4--2.9~K, but only when its melting
+point sits at the heat-sink temperature (46~\si{\celsius}), not near the die temperature; 3--6~K away the benefit falls
+below 1.7~K.
+
+\begin{table}[t]
+\centering
+\caption{Where the latent heat goes: best and worst change in peak junction temperature against the matching baseline
+(negative = cooler). Data-centre stack unless noted.}
+\label{tab:placements}
+\small
+\begin{tabular}{@{}p{0.48\columnwidth}p{0.44\columnwidth}@{}}
+\toprule
+Placement (baseline) & $\Delta T_\mathrm{peak}$ (K) \\
+\midrule
+Paraffin layer, any $T_m$, fins 0.15--0.5 (equal-volume Cu) & +2.0 to +9.2; +4.2 or worse at $h\ge2\times10^4$ \\
+RT55 / RT70HC layer, 0.5--2~mm (equal-volume Cu) & +9 to +28 \\
+Field's metal layer, 0.5--2~mm (equal-volume Cu) & $-1.7$ (2 of 144 cases) to +12 \\
+Slurry cold plate, $F_\mathrm{Nu}=1$ (water, equal pump power) & +0.03 to +4.8 \\
+Slurry cold plate, $F_\mathrm{Nu}=2$ (water, equal pump power) & $-4.3$ to $-9.9$ \\
+PCM tank in loop (water loop) & $-1.8$ at best (300--1200~s periods); 0 at 10--60~s \\
+Laptop: PCM on heat sink at $T_m$ = sink $T$ (bare heat sink) & $-2.4$ to $-2.9$ \\
+Laptop: PCM layer under the block (bare) & +8.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+The results support a simple rule: \emph{in a liquid-cooled GPU stack, latent heat should not sit in series with the die}.
+A cold plate removes heat through a few tens of milli-kelvin per watt, and any layer that adds that much resistance costs
+more than its latent heat can buy back, because the bursts that matter either melt the PCM completely (long bursts)
+or reach it too slowly (short bursts). Only a metal with liquid-metal-class conductivity, and only in a narrow window,
+breaks even. The latent heat is useful where the temperature is set by a capacity rather than a resistance: on the heat
+sink of an air-cooled device, or in the coolant inventory for job-scale (minutes) power steps. There, the melting point
+must match the local temperature of that node, not the junction temperature, which is a different design target from
+the one usually optimised. For slurries, the question reduces to one number, the near-wall Nusselt enhancement, which
+should be measured in GPU-like channels before slurries are pursued.
+
+\textbf{Limitations.} The stack model is 2D and conduction-only (justified for finned composites; pure paraffin
+convection is ignored, which favours the paraffin). Fin--PCM contact resistance, volume change and degradation are not
+included; including them would only widen the PCM penalty. Data-centre stack dimensions are assumptions, not data for a
+product. The slurry Nusselt enhancement, the loop capsule $UA$ and the laptop heat-sink PCM coupling are assumed. The
+Oelkers validation needed one fitted melting parameter whose value is an effective lump. The laptop heat-sink side is a
+fitted lumped model. The GPU workload is one LLM inference trace scaled to 700~W, not a training trace from a
+data-centre GPU.

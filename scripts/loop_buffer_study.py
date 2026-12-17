@@ -12,7 +12,7 @@ the steady cold-plate inlet is 35 C at the mean power (315 W); the same HX is th
 Cases (the capsules are added on top of the 0.5 L of coolant, so c has the larger total tank volume):
   a  water, 0.5 L reservoir
   b  water, reservoir enlarged to c's total tank volume (0.5 / (1 - 0.4) = 0.833 L)
-  c  water + PCM tank: 0.5 L water plus 40 vol % paraffin capsules (rho 800, cp 2000, L 200 kJ/kg),
+  c  water + PCM tank: 0.5 L water plus 40 vol % paraffin capsules (RT44HC datasheet rho, cp, L),
      capsule-to-coolant UA of 5 / 20 / 80 W/K (low / mid / high; about 3000 5 mm capsules,
      external h of a few hundred W/m2K and the capsule's own conduction resistance)
   d  10 vol % slurry (eta 1, particles as in slurry_breakeven.py) in the whole loop, 0.5 L reservoir,
@@ -36,7 +36,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from pcmsim.cases import GPUStack
-from pcmsim.coolant import WATER, ColdPlate, flow_for_pumping_power, slurry
+from pcmsim.materials import load_library
+from pcmsim.coolant import WATER, ColdPlate, mpcm_particle, flow_for_pumping_power, slurry
 from pcmsim.loop import CoolantLoop, HeatExchanger, PCMCapsules, run_burst, run_periodic_loop, size_facility
 from pcmsim.workloads import SquareWave, Step
 
@@ -51,11 +52,14 @@ T_STEP = 1800.0
 T_IN_MEAN, EPS, T_FAC = 35.0, 0.7, 30.0
 V_PIPE, V_RES, PCM_FRAC, BAND_WIDTH = 0.1e-3, 0.5e-3, 0.4, 4.0
 UAS = {"low": 5.0, "mid": 20.0, "high": 80.0}
-PARTICLE = dict(rho_p=900.0, cp_p=2000.0, k_p=0.2, L_p=180e3)
+# microcapsules with a Rubitherm RT35HC core (datasheet L, rho, cp); shell and core fraction assumed
+PARTICLE = mpcm_particle(load_library()["rt35hc"])
 N_SEG, N_PIPE = 3, 5
 C_FAC = size_facility(WATER, Q_WATER, P_MEAN, T_IN_MEAN, EPS, T_FAC)
 HX = HeatExchanger(EPS, T_FAC, C_FAC)
 V_TANK_C = V_RES / (1 - PCM_FRAC)
+# tank capsules: RT44HC datasheet rho, cp, L; melting band placed at the hot-side mean temperature (hypothetical grade)
+TANK_PCM = load_library()["rt44hc"]
 
 
 def hot_side_temperatures():
@@ -79,7 +83,7 @@ def build(case: str) -> CoolantLoop:
     if case == "b_water_large":
         return CoolantLoop(STACK, PLATE, WATER, Q_WATER, HX, V_TANK_C, **kw)
     if case.startswith("c_pcm_"):
-        pcm = PCMCapsules(PCM_FRAC, BAND[0], BAND[1], UAS[case.split("_")[-1]])
+        pcm = PCMCapsules(PCM_FRAC, BAND[0], BAND[1], UAS[case.split("_")[-1]], rho=TANK_PCM.rho, cp=TANK_PCM.cp_l, L=TANK_PCM.L)
         return CoolantLoop(STACK, PLATE, WATER, Q_WATER, HX, V_TANK_C, pcm=pcm, **kw)
     if case == "d_slurry":
         base = slurry(0.10, T_s=0.0, T_l=0.0, eta=0.0, **PARTICLE)
@@ -128,7 +132,7 @@ def main():
           f"n_seg {N_SEG}")
     print(f"Steady hot-side T: idle {T_HOT_IDLE:.2f}, mean {T_HOT_MEAN:.2f}, burst {T_HOT_BURST:.2f} C")
     print(f"Melt band (PCM and slurry): {BAND[0]:.2f} to {BAND[1]:.2f} C; PCM UA {UAS}; "
-          f"PCM mass {800 * V_TANK_C * PCM_FRAC:.3f} kg, latent {200e3 * 800 * V_TANK_C * PCM_FRAC / 1e3:.1f} kJ\n")
+          f"PCM mass {TANK_PCM.rho * V_TANK_C * PCM_FRAC:.3f} kg, latent {TANK_PCM.L * TANK_PCM.rho * V_TANK_C * PCM_FRAC / 1e3:.1f} kJ\n")
     workers = min(7, os.cpu_count() or 2)
     with ProcessPoolExecutor(workers) as ex:
         ss = dict(zip(CASES, ex.map(steady_burst_junction, CASES)))

@@ -1,0 +1,525 @@
+{
+ "singh_fig9_mean": 0.323809523809523,
+ "singh_fig11_mean": 0.1941666666666674,
+ "gtx": {
+  "1-node, fit on short bursts": {
+   "rms_train": 0.8079034162873572,
+   "rms_test": 3.083997959365214,
+   "peak_meas": 61.06,
+   "peak_model": 57.41312727296589
+  },
+  "2-node, fit on short bursts": {
+   "rms_train": 0.7080516493104765,
+   "rms_test": 2.2033617333268816,
+   "peak_meas": 61.06,
+   "peak_model": 61.29044984508081
+  },
+  "2-node, fit on whole trace (not blind)": {
+   "rms_train": 1.0166595387153998,
+   "rms_test": 0.8854087504522531,
+   "peak_meas": 61.06,
+   "peak_model": 61.40489691696763
+  }
+ },
+ "map_best": [
+  {
+   "h": 10000.0,
+   "period": 10.0,
+   "duty": 0.1,
+   "dT": 2.007013167304521,
+   "T_m": 85.0,
+   "f": 0.5,
+   "peak_cu": 116.48163187935167,
+   "dT_mass": -2.4493008325146945,
+   "melt": 1.0
+  },
+  {
+   "h": 20000.0,
+   "period": 10.0,
+   "duty": 0.1,
+   "dT": 4.1723700840824165,
+   "T_m": 65.0,
+   "f": 0.5,
+   "peak_cu": 91.56771695272232,
+   "dT_mass": 3.472985784904452,
+   "melt": 1.0
+  },
+  {
+   "h": 50000.0,
+   "period": 1.0,
+   "duty": 0.3,
+   "dT": 5.6474654985589865,
+   "T_m": 45.0,
+   "f": 0.5,
+   "peak_cu": 65.62109603921724,
+   "dT_mass": 5.446603366696905,
+   "melt": 0.8120388860758411
+  },
+  {
+   "h": 20000.0,
+   "period": 1.0,
+   "duty": 0.3,
+   "dT": 6.070348853158734,
+   "T_m": 55.0,
+   "f": 0.5,
+   "peak_cu": 78.01030566455009,
+   "dT_mass": 4.87098654124182,
+   "melt": 1.0
+  },
+  {
+   "h": 50000.0,
+   "period": 1.0,
+   "duty": 0.1,
+   "dT": 6.161074641929076,
+   "T_m": 45.0,
+   "f": 0.5,
+   "peak_cu": 58.170632429516715,
+   "dT_mass": 5.808504996575671,
+   "melt": 0.1252554677937358
+  },
+  {
+   "h": 10000.0,
+   "period": 1.0,
+   "duty": 0.3,
+   "dT": 6.289409920462347,
+   "T_m": 75.0,
+   "f": 0.5,
+   "peak_cu": 97.34246792130425,
+   "dT_mass": 4.969500848848895,
+   "melt": 1.0
+  }
+ ],
+ "map_n_win": "0",
+ "map_n": 48,
+ "map_range_by_h": {
+  "10000": [
+   2.007013167304521,
+   9.151790116274853
+  ],
+  "20000": [
+   4.1723700840824165,
+   9.058238729569297
+  ],
+  "50000": [
+   5.6474654985589865,
+   9.058238729982477
+  ],
+  "100000": [
+   6.735359054821856,
+   9.058238729947334
+  ]
+ },
+ "map_cu_peak_by_h": {
+  "10000": [
+   77.38757568440782,
+   139.49394619443734
+  ],
+  "20000": [
+   65.09647379335554,
+   95.74394619446615
+  ],
+  "50000": [
+   58.170632429516715,
+   69.4939461944764
+  ],
+  "100000": [
+   55.73566640243575,
+   60.743946194479314
+  ]
+ },
+ "real": {
+  "fields_metal 0.5 mm": {
+   "min_dT_vol": -1.7487393987545516,
+   "max_dT_vol": 4.194852166311421,
+   "n_win_vol": 1,
+   "min_dT_mass": -1.9036827781939252,
+   "n": 48,
+   "max_melt": 1.0,
+   "best": [
+    20000.0,
+    1.0,
+    0.3
+   ]
+  },
+  "fields_metal 1 mm": {
+   "min_dT_vol": 0.1182909503721703,
+   "max_dT_vol": 6.477613066164054,
+   "n_win_vol": 0,
+   "min_dT_mass": -0.05768426927440373,
+   "n": 48,
+   "max_melt": 1.0,
+   "best": [
+    20000.0,
+    1.0,
+    0.3
+   ]
+  },
+  "fields_metal 2 mm": {
+   "min_dT_vol": -1.6409556841920079,
+   "max_dT_vol": 11.768252036890289,
+   "n_win_vol": 1,
+   "min_dT_mass": -1.9636100590590786,
+   "n": 48,
+   "max_melt": 1.0,
+   "best": [
+    20000.0,
+    10.0,
+    0.1
+   ]
+  },
+  "rt55 0.5 mm": {
+   "min_dT_vol": 11.235571652525806,
+   "max_dT_vol": 17.861489767647384,
+   "n_win_vol": 0,
+   "min_dT_mass": 10.56397480369678,
+   "n": 48,
+   "max_melt": 1.0,
+   "best": [
+    20000.0,
+    1.0,
+    0.1
+   ]
+  },
+  "rt55 1 mm": {
+   "min_dT_vol": 13.028862644625576,
+   "max_dT_vol": 21.383182445317587,
+   "n_win_vol": 0,
+   "min_dT_mass": 12.32686569698869,
+   "n": 48,
+   "max_melt": 1.0,
+   "best": [
+    20000.0,
+    1.0,
+    0.1
+   ]
+  },
+  "rt55 2 mm": {
+   "min_dT_vol": 15.925270454799488,
+   "max_dT_vol": 28.045657545689522,
+   "n_win_vol": 0,
+   "min_dT_mass": 15.804668671656856,
+   "n": 48,
+   "max_melt": 1.0,
+   "best": [
+    20000.0,
+    1.0,
+    0.1
+   ]
+  },
+  "rt70hc 0.5 mm": {
+   "min_dT_vol": 10.887661812295917,
+   "max_dT_vol": 17.6487508381459,
+   "n_win_vol": 0,
+   "min_dT_mass": 10.123024382576219,
+   "n": 48,
+   "max_melt": 1.0,
+   "best": [
+    10000.0,
+    1.0,
+    0.1
+   ]
+  },
+  "rt70hc 1 mm": {
+   "min_dT_vol": 11.843638418571132,
+   "max_dT_vol": 20.40576838233983,
+   "n_win_vol": 0,
+   "min_dT_mass": 5.418148967650694,
+   "n": 48,
+   "max_melt": 1.0,
+   "best": [
+    10000.0,
+    10.0,
+    0.1
+   ]
+  },
+  "rt70hc 2 mm": {
+   "min_dT_vol": 9.18561358994178,
+   "max_dT_vol": 25.981175431594778,
+   "n_win_vol": 0,
+   "min_dT_mass": -0.876878807114764,
+   "n": 48,
+   "max_melt": 1.0,
+   "best": [
+    10000.0,
+    10.0,
+    0.1
+   ]
+  }
+ },
+ "slurry_breakeven": [
+  1.0,
+  1.3022175011504844
+ ],
+ "slurry_dT_nu2": [
+  -9.887424173932231,
+  -4.2715534712257295
+ ],
+ "slurry_dT_nu1": [
+  0.029552537854797833,
+  4.799261959294341
+ ],
+ "loop_step_t_exceed": {
+  "a_water": "155.20000000000005",
+  "b_water_large": "232.00000000000114",
+  "c_pcm_low": "234.40000000000117",
+  "c_pcm_mid": "617.5999999999991",
+  "c_pcm_high": "405.6000000000036",
+  "d_slurry": "100.0040265112967"
+ },
+ "loop_best": [
+  -1.8257772906286647,
+  "square_1200s",
+  "c_pcm_mid"
+ ],
+ "llm_dc": [
+  {
+   "h": 20000.0,
+   "buffer": "no buffer",
+   "peak": 88.31385622944475,
+   "melt": 0.0,
+   "above": 28.4500370793261
+  },
+  {
+   "h": 20000.0,
+   "buffer": "copper 1 mm",
+   "peak": 89.08624444006416,
+   "melt": 0.0,
+   "above": 85.72147941218937
+  },
+  {
+   "h": 20000.0,
+   "buffer": "Field's metal 1 mm, 30 % Cu fins",
+   "peak": 94.95285333421913,
+   "melt": 1.0,
+   "above": 358.84211054071585
+  },
+  {
+   "h": 20000.0,
+   "buffer": "RT70HC-class T_m 55 C 1 mm, 30 % Cu fins",
+   "peak": 107.99953345533837,
+   "melt": 1.0,
+   "above": 391.4146326540379
+  },
+  {
+   "h": 20000.0,
+   "buffer": "RT70HC-class T_m 65 C 1 mm, 30 % Cu fins",
+   "peak": 107.99399919379995,
+   "melt": 1.0,
+   "above": 392.5737546062574
+  },
+  {
+   "h": 20000.0,
+   "buffer": "RT70HC-class T_m 75 C 1 mm, 30 % Cu fins",
+   "peak": 106.85799653155738,
+   "melt": 0.7427274925042106,
+   "above": 393.73890966202237
+  },
+  {
+   "h": 20000.0,
+   "buffer": "RT70HC-class T_m 85 C 1 mm, 30 % Cu fins",
+   "peak": 107.59433901781674,
+   "melt": 0.07175931856097241,
+   "above": 393.22216242685283
+  },
+  {
+   "h": 50000.0,
+   "buffer": "no buffer",
+   "peak": 65.61505196941721,
+   "melt": 0.0,
+   "above": 0.0
+  },
+  {
+   "h": 50000.0,
+   "buffer": "copper 1 mm",
+   "peak": 67.18975743967366,
+   "melt": 0.0,
+   "above": 0.0
+  },
+  {
+   "h": 50000.0,
+   "buffer": "Field's metal 1 mm, 30 % Cu fins",
+   "peak": 73.07527572137457,
+   "melt": 0.0,
+   "above": 0.0
+  },
+  {
+   "h": 50000.0,
+   "buffer": "RT70HC-class T_m 55 C 1 mm, 30 % Cu fins",
+   "peak": 85.35425387786185,
+   "melt": 0.5189724588146738,
+   "above": 0.05145508438591926
+  },
+  {
+   "h": 50000.0,
+   "buffer": "RT70HC-class T_m 65 C 1 mm, 30 % Cu fins",
+   "peak": 85.95356437830046,
+   "melt": 0.05502990253555904,
+   "above": 0.535137146329469
+  },
+  {
+   "h": 50000.0,
+   "buffer": "RT70HC-class T_m 75 C 1 mm, 30 % Cu fins",
+   "peak": 86.19636798916395,
+   "melt": 0.0,
+   "above": 0.9520586545750848
+  },
+  {
+   "h": 50000.0,
+   "buffer": "RT70HC-class T_m 85 C 1 mm, 30 % Cu fins",
+   "peak": 86.19636798916395,
+   "melt": 0.0,
+   "above": 0.9520586545750848
+  },
+  {
+   "h": 100000.0,
+   "buffer": "no buffer",
+   "peak": 57.68572499193576,
+   "melt": 0.0,
+   "above": 0.0
+  },
+  {
+   "h": 100000.0,
+   "buffer": "copper 1 mm",
+   "peak": 59.55325589403046,
+   "melt": 0.0,
+   "above": 0.0
+  },
+  {
+   "h": 100000.0,
+   "buffer": "Field's metal 1 mm, 30 % Cu fins",
+   "peak": 65.43597991707053,
+   "melt": 0.0,
+   "above": 0.0
+  },
+  {
+   "h": 100000.0,
+   "buffer": "RT70HC-class T_m 55 C 1 mm, 30 % Cu fins",
+   "peak": 78.44814194968082,
+   "melt": 0.07892451455362415,
+   "above": 0.0
+  },
+  {
+   "h": 100000.0,
+   "buffer": "RT70HC-class T_m 65 C 1 mm, 30 % Cu fins",
+   "peak": 78.54843240201382,
+   "melt": 0.011113946667531608,
+   "above": 0.0
+  },
+  {
+   "h": 100000.0,
+   "buffer": "RT70HC-class T_m 75 C 1 mm, 30 % Cu fins",
+   "peak": 78.64127827410505,
+   "melt": 0.0,
+   "above": 0.0
+  },
+  {
+   "h": 100000.0,
+   "buffer": "RT70HC-class T_m 85 C 1 mm, 30 % Cu fins",
+   "peak": 78.64127827410505,
+   "melt": 0.0,
+   "above": 0.0
+  }
+ ],
+ "laptop_whatif": [
+  {
+   "case": "as measured (fitted)",
+   "T_m": "",
+   "dpeak": 0.0
+  },
+  {
+   "case": "+1 mm copper (series)",
+   "T_m": "",
+   "dpeak": 0.41221881216882394
+  },
+  {
+   "case": "+1 mm paraffin, 30 % Cu fins (series)",
+   "T_m": "35.4",
+   "dpeak": 8.265872744050498
+  },
+  {
+   "case": "+1 mm paraffin, 30 % Cu fins (series)",
+   "T_m": "40.4",
+   "dpeak": 8.265782323667338
+  },
+  {
+   "case": "+1 mm paraffin, 30 % Cu fins (series)",
+   "T_m": "45.4",
+   "dpeak": 8.25601806774884
+  },
+  {
+   "case": "+1 mm paraffin, 30 % Cu fins (series)",
+   "T_m": "50.4",
+   "dpeak": 8.255788561057429
+  },
+  {
+   "case": "+1 mm paraffin, 30 % Cu fins (series)",
+   "T_m": "55.4",
+   "dpeak": 8.215885156054682
+  },
+  {
+   "case": "+1 mm paraffin, 30 % Cu fins (series)",
+   "T_m": "60.4",
+   "dpeak": 8.188498672550281
+  },
+  {
+   "case": "10 g paraffin on heat sink, UA 2 W/K (parallel)",
+   "T_m": "37.0",
+   "dpeak": -0.13386873857965043
+  },
+  {
+   "case": "10 g paraffin on heat sink, UA 2 W/K (parallel)",
+   "T_m": "40.0",
+   "dpeak": -0.13513925195515242
+  },
+  {
+   "case": "10 g paraffin on heat sink, UA 2 W/K (parallel)",
+   "T_m": "43.0",
+   "dpeak": -0.20894801310979005
+  },
+  {
+   "case": "10 g paraffin on heat sink, UA 2 W/K (parallel)",
+   "T_m": "46.0",
+   "dpeak": -2.4042399219512163
+  },
+  {
+   "case": "10 g paraffin on heat sink, UA 2 W/K (parallel)",
+   "T_m": "49.0",
+   "dpeak": -1.4714773767999887
+  },
+  {
+   "case": "10 g paraffin on heat sink, UA 2 W/K (parallel)",
+   "T_m": "52.0",
+   "dpeak": -0.5086282931593757
+  },
+  {
+   "case": "30 g paraffin on heat sink, UA 2 W/K (parallel)",
+   "T_m": "37.0",
+   "dpeak": -0.4208216195889847
+  },
+  {
+   "case": "30 g paraffin on heat sink, UA 2 W/K (parallel)",
+   "T_m": "40.0",
+   "dpeak": -0.42134717262236876
+  },
+  {
+   "case": "30 g paraffin on heat sink, UA 2 W/K (parallel)",
+   "T_m": "43.0",
+   "dpeak": -1.0235954692900577
+  },
+  {
+   "case": "30 g paraffin on heat sink, UA 2 W/K (parallel)",
+   "T_m": "46.0",
+   "dpeak": -2.851970460828703
+  },
+  {
+   "case": "30 g paraffin on heat sink, UA 2 W/K (parallel)",
+   "T_m": "49.0",
+   "dpeak": -1.7136008335871367
+  },
+  {
+   "case": "30 g paraffin on heat sink, UA 2 W/K (parallel)",
+   "T_m": "52.0",
+   "dpeak": -0.6006950310991996
+  }
+ ]
+}

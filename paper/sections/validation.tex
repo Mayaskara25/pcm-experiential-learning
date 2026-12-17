@@ -1,0 +1,43 @@
+\section{Verification and validation}
+\subsection{Analytic checks}
+For the two-phase Stefan problem the melt front is within 2\,\% of the Neumann solution and liquid temperatures within
+0.15~K. Steady conduction through a Si/TIM/Cu stack matches the series-resistance value to $10^{-3}$~K, also with contact
+resistances. Over repeated melting and freezing the relative energy residual is about $10^{-11}$. These checks run with
+every code change (68 automated tests).
+
+\subsection{Code-to-code: Singh et al. 2021}
+We rebuilt the 2D conduction-only PCM/copper heat sink of \cite{singh2021} (n-eicosane, ten ON/OFF cycles, three layer
+heights, PCM fractions 0--0.9) and compared the maximum base temperature with their Figs.~9 and~11, read from the published
+figures to about $\pm1$~\si{\celsius}. Over 21 Fig.~9 points (two on-times) the mean absolute difference is
+0.32~\si{\celsius} (max 1.7); over 48 Fig.~11 points (reduced off-times) it is 0.19~\si{\celsius} (max 0.84). The trends
+are reproduced: the optimum PCM fraction is about 0.5 for 10~s pulses, moves to more metal for short pulses and tall
+layers, and copper alone becomes optimal when the off-time is halved. (The figure legend's AR~1:10 and 2:5 labels
+appear interchanged relative to their Fig.~9; we matched curves by value.)
+
+\subsection{Experiment: Oelkers et al. 2026 thermal impedance}
+The open dataset of \cite{oelkers2026data} gives measured $Z_\mathrm{th}(t)$ of a micro-skived copper heat spreader filled
+with hexadecane under a power step, with a no-melting reference ($T_f=25$~\si{\celsius}) and melting cases at 0.43--4.25~W\,cm$^{-2}$
+(HeatFlux series) and $T_f=3.4$--20.1~\si{\celsius} (ColdSideTemperature series). Geometry and stack follow \cite{oelkers2025};
+the half fin pitch is modelled in 2D with a graphite-sheet layer under a Robin boundary. Two stack resistances are fitted
+on the no-melting reference only. A lumped 3~J\,K$^{-1}$ for the heater, rubber spacer and housing is taken from
+\cite{oelkers2026}, who needed it in their own model. One effective fin--PCM contact resistance,
+$r_c=2\times10^{-3}$~K\,m$^2$\,W$^{-1}$, is fitted on a single melting case (4.25~W\,cm$^{-2}$). Everything else is predicted.
+
+Without $r_c$, the model overpredicts the melt-driven suppression of $Z_\mathrm{th}$ by 40--60\,\% and predicts it about
+twice too early; an effective fill fraction fixes the size but moves the peak earlier, so it is not the cause. With the
+apparatus capacity and $r_c$, the blind HeatFlux cases at $q\ge1.28$~W\,cm$^{-2}$ have the suppression peak within
+8--17\,\% and its timing within 10--25\,\%; mean RMS errors are 0.075 (HeatFlux) and 0.055~K\,W$^{-1}$
+(ColdSideTemperature, separately reassembled). The model correctly predicts no melting at $T_f\le5.3$ and
+$\ge18.1$~\si{\celsius}. Low flux (0.43--0.85~W\,cm$^{-2}$) is still overpredicted by 25--68\,\%. The fitted $r_c$ is large
+(about 50~\textmu m of air) and should be read as an effective lump for slow heat entry into the PCM, plausibly
+shrinkage voids on freezing (about 10\,\% volume), not a contact property.
+
+\subsection{Real GPU: GTX 1650 under local-LLM bursts}
+To test the stack model at data-centre-like flux we recorded a laptop GTX~1650 (TU117, about 200~mm$^2$ die) running
+Qwen2.5-0.5B inference on a CUDA build of llama.cpp in bursts of 10--60~s and one of 240~s, logging power and
+temperature at 100~ms with \texttt{nvidia-smi} (1--52~W, 25~W\,cm$^{-2}$ peak, 39--61~\si{\celsius}). The die, grease and copper
+block use the stack model; everything beyond the block (heat pipes, fins, fan) is a fitted lumped heat-sink node, with
+an optional slower second node for the chassis and the CPU side of the shared heat pipes. Fitted on the bursts before
+the 240~s one, the one-node model predicts the 240~s burst with 3.1~K RMS and a peak 3.6~K low; the two-node model gives
+2.2~K RMS and a peak within 0.2~K (61.3 vs 61.1~\si{\celsius}), but cools 5~K too far afterwards. Fast bursts are captured
+within about 1~K; the heat-sink side is a fitted lump (the fan speed is not reported), not a validated model.
