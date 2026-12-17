@@ -15,6 +15,7 @@ This README is the hand-off document. It says what has been decided, what exists
 | Literature review, round 1 (abstract-level) | Done, superseded on gaps | `docs/literature-review.md` |
 | Literature review, IEEE Xplore (gap stress-test, 12 full texts) | Done | `docs/literature-review-ieee.md` |
 | Literature review, materials gaps (M1–M3) | Done | `docs/literature-review-materials.md` |
+| Literature review, slurries and PC-TIMs | Done | `docs/literature-review-pcs-pctim.md` |
 | Solver core (session 1) | Done: implicit 2D enthalpy solver, 20 tests pass (Stefan front within 2 %, steady conduction exact, energy residual about 1e-10 relative) | `src/pcmsim/`, `tests/` |
 | Study tooling (part of session 3) | Done: GPU stack builder with copper baselines, periodic-steady-state runner, melting-point window, workloads incl. nvidia-smi import, rainflow, parallel sweep, demo figures | `cases.py`, `study.py`, `design.py`, `sweep.py`, `scripts/demo_figures.py`, `configs/n1_map_example.yaml` |
 | Validation vs Singh 2021 (code-to-code) | Done: 21 Fig. 9 points, mean 0.32 °C, max 1.7 °C (reference read by eye; re-digitize) | `docs/validation.md`, `scripts/validate_singh2021.py` |
@@ -32,10 +33,13 @@ The IEEE review found that the original lead gaps are largely covered:
 - closed-form single-melt optimal filler fraction (Hoe et al. 2022); joint melting-temperature + filler optimisation for building thermal storage (James et al. 2022);
 - RC models with a PCM element (Stupar 2012, Zhang X. 2026).
 
-**Lead question (N1 + M1):** *Which PCM, at which melting point, and does it beat copper under GPU bursts?*
-1. **Melting-point window (M1).** Tm must sit between the cold-plate coolant (about 30–45 °C, rising with warm-water cooling) and the GPU throttle limit (about 85–95 °C). Derive the usable window from coolant inlet, thermal resistance and idle/burst power, and show it narrowing as the coolant gets warmer.
-2. **PCM vs metal map (N1).** For the best in-window material of each family (paraffin composite, sugar alcohol, low-melting metal, solid-solid PCM), map ΔT_peak = T_peak(PCM layer) − T_peak(Cu block, equal volume and equal mass) over burst length × duty cycle × effective h. Draw the ΔT = 0 line; give the best filler fraction inside the window.
-3. **Real workloads.** Place recorded GPU traces on the map, test an equivalent-square-wave reduction, and report a junction temperature-cycle count with and without PCM as a relative stress measure.
+**Lead question (decided 2026-12-17): where should the latent heat go in a GPU cooling stack?**
+Compare, at equal pumping power and under bursty GPU loads:
+1. **PCM layer in the heat path** (finned/composite buffer between TIM and lid) vs equal-volume and equal-mass copper. First runs: it loses by 5–60 K at cold-plate h and wins by a few K only at weak cooling with partial melting (the N1 map).
+2. **Phase-change slurry coolant** (microencapsulated PCM in the cold-plate loop). Steady-state slurry cold plates are well studied (e.g. Dave et al. 2026, TCPMT); no transient/bursty, GPU or equal-pumping-power study was found (`docs/literature-review-pcs-pctim.md`). The slurry can only absorb the coolant's sensible temperature rise (a few K), not the convective film ΔT, and its viscosity costs pumping power.
+3. **Water** at equal pumping power, as the baseline.
+
+The melting-point window (M1) applies to both: for the buffer layer, between idle refreeze and throttle; for the slurry, between the idle and burst outlet temperatures. Real GPU traces go on the maps; a junction temperature-cycle count is reported as a relative stress measure. Phase-change TIMs appear only as a two-state TIM resistance in a sensitivity study (latent storage in a 50 µm film buffers about 10 ms).
 
 Secondary results: how far the optimal filler fraction moves with the k(φ) model (a design band, not one number), and where Hoe 2022's single-melt optimum fails under repeated pulses.
 
