@@ -18,7 +18,7 @@ This README is the hand-off document. It says what has been decided, what exists
 | Literature review, slurries and PC-TIMs | Done | `docs/literature-review-pcs-pctim.md` |
 | Solver core (session 1) | Done: implicit 2D enthalpy solver, 20 tests pass (Stefan front within 2 %, steady conduction exact, energy residual about 1e-10 relative) | `src/pcmsim/`, `tests/` |
 | Study tooling (part of session 3) | Done: GPU stack builder with copper baselines, periodic-steady-state runner, melting-point window, workloads incl. nvidia-smi import, rainflow, parallel sweep, demo figures | `cases.py`, `study.py`, `design.py`, `sweep.py`, `scripts/demo_figures.py`, `configs/n1_map_example.yaml` |
-| Validation vs Singh 2021 (code-to-code) | Done: 21 Fig. 9 points mean 0.32 °C, max 1.7 °C; 48 Fig. 11 points mean 0.19 °C, max 0.84 °C (references read by eye) | `docs/validation.md`, `scripts/validate_singh2021.py` |
+| Validation vs Singh 2021 (code-to-code) | Done: Figs. 9 and 11 digitized from the IEEE images (90 points); mean 0.17 / 0.22 °C, max 0.90 / 0.89 °C | `docs/validation.md`, `scripts/singh2021_digitized.py` |
 | Validation vs Oelkers 2026 (experiment) | Done: with the 3 J/K heater-side mass (from IJHMT 2026) and one fin–PCM contact resistance fitted on a single case (2e-3 K m²/W, an effective lump), blind HeatFlux peaks within 8–17 % and timing within 10–25 % for q ≥ 1.28 W/cm²; mean RMS 0.075 (HF), 0.055 K/W (CST); low flux still up to 2x over | `data/benchmarks/oelkers2026/`, `docs/validation.md` |
 | Real-GPU test (GTX 1650 Mobile, local LLM bursts, ~25 W/cm²) | Done: fit on short bursts, 240 s burst blind: RMS 2.2 K, peak 61.3 vs 61.1 °C (2-node sink; cool-down 5 K low, sink side is a fitted lump). What-if: 1 mm PCM layer under the block +8 K, sink-side PCM −2 to −3 K only with T_m at sink temperature | `src/pcmsim/laptop.py`, `scripts/record_llm_trace.py`, `scripts/gtx1650_llm_validation.py`, `data/traces/llm_bursts.csv` |
 | Validation vs Hoe 2022 single-melt optimum | Done: rate-limited optimum confirmed (< 0.06 K); volume-limited formula picks 0.07–0.09 too little metal (ignores sensible heat, costs 0.8–5.9 K); under repeated pulses it holds with full refreeze (≤ 1 K) but costs 1–4 K at 75 % and 4–8 K at 50 % OFF-time, where the optimum moves to PCM 0.15 and copper only | `scripts/hoe2022_check.py`, `docs/validation.md` |
@@ -139,7 +139,6 @@ Deck fixes still to do:
 
 **Team tasks before session 2:**
 - Find the Oelkers 2026 spreader geometry (dataset is downloaded; see `docs/validation.md`).
-- Optional: re-digitize Singh 2021 Figs. 9 and 11 with WebPlotDigitizer (by-eye values are in `data/benchmarks/singh2021/`; agreement is already within reading error).
 - Build `data/materials/` property table with sources: paraffins, sugar alcohols, low-melting metals (Maiorine 2025), solid-solid PCMs, fillers.
 - Record 3 or 4 GPU traces into `data/traces/`: training, inference, steady and step.
 - Check ITherm / THERMINIC submission deadlines.
@@ -187,7 +186,7 @@ Speed: one PCM-vs-copper comparison (4 periodic runs) takes about 2 s; the 30-po
 ## Next step
 
 1. Team review of `paper/main.pdf`: author names, affiliation, repository link, and the claims in the Discussion. Then pick the venue (ITherm/THERMINIC deadlines) and switch to `IEEEtran` (one line in `paper/main.tex`).
-2. Optional strengthening: re-digitize Singh Figs. 9 and 11 with WebPlotDigitizer; measure or find a slurry Nusselt enhancement for straight microchannels; a data-centre training trace; a heat-sink-side PCM experiment on the laptop.
+2. Optional strengthening: measure or find a slurry Nusselt enhancement for straight microchannels; a data-centre training trace; a heat-sink-side PCM experiment on the laptop.
 
 ## Research framing (decided 2026-12-17, replaces G1–G3 lead)
 
@@ -296,7 +295,6 @@ Deck fixes still to do:
 
 **Team tasks before session 2:**
 - Find the Oelkers 2026 spreader geometry (dataset is downloaded; see `docs/validation.md`).
-- Optional: re-digitize Singh 2021 Figs. 9 and 11 with WebPlotDigitizer (by-eye values are in `data/benchmarks/singh2021/`; agreement is already within reading error).
 - Build `data/materials/` property table with sources: paraffins, sugar alcohols, low-melting metals (Maiorine 2025), solid-solid PCMs, fillers.
 - Record 3 or 4 GPU traces into `data/traces/`: training, inference, steady and step.
 - Check ITherm / THERMINIC submission deadlines.
@@ -454,7 +452,6 @@ Deck fixes still to do:
 
 **Team tasks before session 2:**
 - Find the Oelkers 2026 spreader geometry (dataset is downloaded; see `docs/validation.md`).
-- Optional: re-digitize Singh 2021 Figs. 9 and 11 with WebPlotDigitizer (by-eye values are in `data/benchmarks/singh2021/`; agreement is already within reading error).
 - Build `data/materials/` property table with sources: paraffins, sugar alcohols, low-melting metals (Maiorine 2025), solid-solid PCMs, fillers.
 - Record 3 or 4 GPU traces into `data/traces/`: training, inference, steady and step.
 - Check ITherm / THERMINIC submission deadlines.

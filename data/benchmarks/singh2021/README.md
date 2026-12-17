@@ -18,4 +18,6 @@ Setup taken from the paper:
 Not stated in the text we read: the ambient temperature T_inf (we assume 27 C) and the sides of the
 effective-medium domain beyond Fig. 1c. With adiabatic sides and uniform flux the case is 1D.
 
-`fig9_by_eye.csv` holds approximate Fig. 9 values read from the web figure; re-digitize before reporting errors.
+`fig9_digitized.csv` and `fig11_digitized.csv` (2026-12-18) are the digitized Figs. 9 and 11 (pixel analysis of the IEEE
+large images, about ±0.2 °C; method and pixel coordinates in `scripts/singh2021_digitized.py`). The older
+`fig9_by_eye.csv` / `fig11_by_eye.csv` (read by eye, ±1 °C) are superseded and kept for the record.

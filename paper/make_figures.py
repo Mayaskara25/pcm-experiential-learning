@@ -9,7 +9,6 @@ Writes paper/figs/*.pdf and paper/numbers.json.
 """
 import csv
 import json
-import re
 from pathlib import Path
 
 import matplotlib
@@ -41,21 +40,16 @@ def fnum(r, k):
 # --- Fig. 1: validation -------------------------------------------------------------
 def fig_validation():
     fig, ax = plt.subplots(1, 3, figsize=(2 * COL, 2.1))
-    # (a) Singh parity: Fig. 9 from the validation log table, Fig. 11 from the CSVs
-    txt = (ROOT / "docs/validation.md").read_text()
-    f9 = [(float(m.group(1)), float(m.group(2))) for m in
-          re.finditer(r"^\s+\d+\s+[\d.]+\s+[\d.]+\s+([\d.]+)\s+([\d.]+)\s+[+-][\d.]+", txt, re.M)]
-    ref = {(fnum(r, "height_mm"), fnum(r, "off_fraction"), fnum(r, "phi_pcm")): fnum(r, "T_max_C")
-           for r in rows(ROOT / "data/benchmarks/singh2021/fig11_by_eye.csv", comment=True)}
-    ours = {(fnum(r, "height_mm"), fnum(r, "off_fraction"), fnum(r, "phi_pcm")): fnum(r, "T_max_C")
-            for r in rows(ROOT / "data/benchmarks/singh2021/fig11_ours.csv")}
-    f11 = [(ref[k], ours[k]) for k in ref]
+    # (a) Singh parity: digitized Figs. 9 and 11 vs our model (scripts/singh2021_digitized.py)
+    cmp_ = rows(RES / "singh2021_digitized_compare.csv")
+    f9 = [(fnum(r, "paper"), fnum(r, "ours")) for r in cmp_ if r["figure"] == "9"]
+    f11 = [(fnum(r, "paper"), fnum(r, "ours")) for r in cmp_ if r["figure"] == "11"]
     a = ax[0]
     a.plot(*zip(*f9), "o", ms=3, mfc="none", label=f"Fig. 9 ({len(f9)})")
     a.plot(*zip(*f11), "s", ms=2.5, mfc="none", label=f"Fig. 11 ({len(f11)})")
     lo, hi = 35, 80
     a.plot([lo, hi], [lo, hi], "k-", lw=0.5)
-    a.set(xlim=(lo, hi), ylim=(lo, hi), xlabel="Singh et al. 2021 (°C)", ylabel="this model (°C)",
+    a.set(xlim=(lo, hi), ylim=(lo, hi), xlabel="Singh et al. 2021, digitized (°C)", ylabel="this model (°C)",
           title="(a) code-to-code")
     a.legend(loc="upper left")
     NUM["singh_fig9_mean"] = float(np.mean([abs(p - o) for p, o in f9]))

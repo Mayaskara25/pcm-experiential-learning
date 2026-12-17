@@ -1,6 +1,6 @@
 {
- "singh_fig9_mean": 0.323809523809523,
- "singh_fig11_mean": 0.1941666666666674,
+ "singh_fig9_mean": 0.1731481481481479,
+ "singh_fig11_mean": 0.2194444444444448,
  "gtx": {
   "1-node, fit on short bursts": {
    "rms_train": 0.8079034162873572,
