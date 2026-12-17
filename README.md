@@ -19,7 +19,7 @@ This README is the hand-off document. It says what has been decided, what exists
 | Solver core (session 1) | Done: implicit 2D enthalpy solver, 20 tests pass (Stefan front within 2 %, steady conduction exact, energy residual about 1e-10 relative) | `src/pcmsim/`, `tests/` |
 | Study tooling (part of session 3) | Done: GPU stack builder with copper baselines, periodic-steady-state runner, melting-point window, workloads incl. nvidia-smi import, rainflow, parallel sweep, demo figures | `cases.py`, `study.py`, `design.py`, `sweep.py`, `scripts/demo_figures.py`, `configs/n1_map_example.yaml` |
 | Validation vs Singh 2021 (code-to-code) | Done: 21 Fig. 9 points, mean 0.32 °C, max 1.7 °C (reference read by eye; re-digitize) | `docs/validation.md`, `scripts/validate_singh2021.py` |
-| Validation vs Oelkers 2026 (experiment) | Dataset downloaded (not in git); blocked on spreader geometry | `data/benchmarks/oelkers2026/`, `docs/validation.md` |
+| Validation vs Oelkers 2026 (experiment) | Done, qualitative: blind melting predictions RMS 0.04–0.14 K/W; suppression size overpredicted 40–60 %, about 2x early (likely incomplete fill / contact resistance) | `data/benchmarks/oelkers2026/`, `docs/validation.md` |
 | Validation vs Hoe 2022 single-melt optimum | Not started (needs the formula from the paper) | |
 | Coolant/slurry model | Done: segmented channel coupled to 2D stacks, equal-pumping-power solver, Shah & London correlations, Nu-enhancement break-even study | `coolant.py`, `scripts/compare_coolants.py`, `scripts/slurry_breakeven.py` |
 | Coolant loop + PCM tank model | Done | `loop.py`, `scripts/loop_buffer_study.py` |

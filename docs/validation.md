@@ -49,13 +49,40 @@ Numeric comparison waits for Fig. 11 to be digitized.
 `data/traces/laptop_idle_30s.csv`: 30 s of GTX 1650 nvidia-smi at 200 ms (137 samples, median spacing 0.21 s, 1–10 W).
 `load_nvidia_smi`, `resample` (1 s) and `scale` (150–700 W) all work on it.
 
-## Level 3b: experiment, Oelkers et al. 2026 Zth dataset — blocked on geometry
-Downloaded from Zenodo (doi:10.5281/zenodo.23852372, CC-BY-4.0) to `data/benchmarks/oelkers2026/` (not in git, 240 MB).
-Contents: measured Zth(t) of a hexadecane-filled micro-skived copper heat spreader (T_m 17.3 °C), 1 in² heater (27.4 W at 4.25 W/cm²),
-heating 3500 s steps and cooling records; cold-side temperature series (3.4–20.1 °C) and heat-flux series (0.425–4.25 W/cm²),
-each with a sensible reference at 25 °C. Steady Zth ≈ 0.45 K/W (solid reference) and 0.91 K/W (17.1 °C, 4.25 W/cm²).
+## Level 3b: experiment, Oelkers et al. 2026 Zth dataset — done 2026-12-17 (qualitative agreement)
+Data: Zenodo doi:10.5281/zenodo.23852372 (local, not in git). Geometry and stack from Oelkers et al. ITherm 2025
+(doi:10.1109/ITherm55376.2025.11235688), see `docs/data-extraction-round4.md` §1. Case: `pcmsim.benchmarks.oelkers2026_*`;
+run `python scripts/validate_oelkers2026.py` (about 2 min, 7 workers); outputs `results/oelkers2026_*`.
 
-Needed before modelling: spreader geometry (fin pitch, fin and channel width, base and fin height), copper volume fraction,
-hexadecane properties used, and the stack/boundary on the cold side. The dataset README does not give them; the companion
-ITherm 2025 paper (doi:10.1109/ITherm55376.2025.11235688) describes the rig but its full text is not in the college subscription.
-Options: the IJHMT 2026 paper (doi:10.1016/j.ijheatmasstransfer.2026.128493) via a library, or email the authors.
+Model: 2D half fin pitch (0.146 mm), heater face, silver-epoxy layer (resistance R1), 2.13 mm copper base, 1.85 mm fin layer
+(copper fraction 0.375 exact on the grid, hexadecane in the gap), 0.1 mm pyrolytic graphite sheet (assumed in-plane k 700,
+through-plane 5 W/mK), Robin h = 1/R2 to the cold side at Tf. Hexadecane: measured T_m 17.4 °C (band 17.2–17.6) and L;
+liquid k, cp, rho cited; solid values unknown (swept).
+
+Calibration (reference curves at Tf = 25 °C, no melting; only R1 and R2 fitted):
+| Series | R1 (K m²/W) | R2 (K m²/W) | RMS Zth (K/W) | max (K/W) |
+|---|---|---|---|---|
+| HeatFlux | 1.7e-6 (at lower bound) | 4.45e-4 | 0.064 | 0.139 |
+| ColdSideTemperature (reassembled stack) | 1.7e-6 (at lower bound) | 2.24e-4 | 0.034 | 0.072 |
+
+Blind predictions (no refit), melting cases:
+- HeatFlux series (Tf 17.1 °C, 0.43–4.25 W/cm²): RMS Zth 0.10–0.14 K/W; suppression peak overpredicted (e.g. 0.38 vs 0.27 K/W
+  at 4.25 W/cm², 0.61 vs 0.39 at 1.28) and about 2x early (5.5 vs 10 s; 16 vs 27 s).
+- ColdSideTemperature series (Tf 3.4–20.1 °C): RMS Zth 0.035–0.12 K/W; the model correctly predicts no melting at Tf ≤ 5.3 and
+  ≥ 18.1 °C, and a suppression window in between; the measured suppression is smaller (≤ 0.14 vs ≤ 0.26 K/W).
+- Solid hexadecane k (0.143–0.35) and cp (1800–2210) change results by < 0.002 K/W; a rising cold side changes them by < 0.02.
+
+Grid: production vs doubled cells 0.8 % in steady Zth; doubled steps < 0.2 %; coarse test grid 1.7 %.
+(Before adding the graphite-sheet layer the steady Zth changed 7 % with grid, because heat left only through fin-tip cells.)
+
+Main discrepancies and likely causes (not yet tested):
+1. Model melts earlier and buffers more: likely incomplete PCM fill / voids or fin–PCM contact resistance (the paper gives no
+   fill mass); an effective fill fraction or contact conductance would be the next fitted parameter, to be justified.
+2. Measured melting runs end at a 0.05–0.1 K/W higher steady Zth than the reference; the model has none. Plausible cause:
+   solid hexadecane near the cold plate shrinks (~10 % on freezing) and raises the contact resistance at the TIM, which the
+   paper says the PCM partly acts as. Not modelled.
+3. R1 sits at its lower bound in both fits, so early-time Zth is limited by something else (heater film mass or Th location).
+
+Verdict: the solver reproduces the existence, timing order and Tf window of melt-driven Zth suppression without tuning to
+melting data, but overpredicts its size by 40–60 %. Good enough to support comparative claims; not yet for absolute ones.
+
