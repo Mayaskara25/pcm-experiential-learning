@@ -87,3 +87,22 @@ def test_periodic_and_compare_run():
     out = compare_coolants(STACK, PLATE, WATER, mk(Ts=37.0, Tl=41.0), wave, Q, n_seg=3, dt=0.05)
     assert out["slurry_same_pump"].flow < Q
     assert out["slurry_same_pump"].pump_power == pytest.approx(out["water"].pump_power, rel=1e-6)
+
+
+def test_shah_london_limits():
+    from pcmsim.coolant import nusselt_rect_h1, poiseuille_rect
+    assert poiseuille_rect(1.0) == pytest.approx(56.9, abs=0.1)
+    assert nusselt_rect_h1(1.0) == pytest.approx(3.61, abs=0.01)
+    assert poiseuille_rect(0.0) == 96.0
+    assert nusselt_rect_h1(0.0) == 8.235
+    p = ColdPlate(w_c=1e-3, h_c=1e-3)
+    assert p.poiseuille_value == pytest.approx(56.9, abs=0.1) and p.nu_value == pytest.approx(3.61, abs=0.01)
+    assert ColdPlate(nu=4.36, poiseuille=64.0).nu_value == 4.36
+    assert ColdPlate(nu=4.36, poiseuille=64.0).poiseuille_value == 64.0
+
+
+def test_nu_factor_scales_h():
+    from dataclasses import replace
+    c2 = replace(WATER, nu_factor=2.0)
+    assert PLATE.h_conv(c2) == pytest.approx(2 * PLATE.h_conv(WATER))
+    assert PLATE.h_eff(c2, STACK.die_area) == pytest.approx(2 * PLATE.h_eff(WATER, STACK.die_area))

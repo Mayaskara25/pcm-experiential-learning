@@ -9,9 +9,11 @@ exact to round-off.
 
 Assumptions (all first-order, to be refined against the literature):
 - Laminar, hydrodynamically and thermally fully developed flow, constant Nu
-  and Poiseuille number; no entrance, manifold or bend losses.
+  and Poiseuille number (Shah & London rectangular-duct values by default);
+  no entrance, manifold or bend losses.
 - Slurry treated as a homogeneous Newtonian fluid (no particle migration,
-  shear thinning, particle-wall interaction or Nu enhancement).
+  shear thinning or particle-wall interaction; Nu enhancement only through
+  the placeholder Coolant.nu_factor).
 - Water properties are constants at about 25 deg C.
 - Melting and freezing are reversible with the same band: no supercooling.
 - Pump work dissipated in the fluid is neglected.
@@ -49,6 +51,7 @@ class Coolant:
     latent: float = 0.0
     T_s: float = 0.0
     T_l: float = 0.0
+    nu_factor: float = 1.0
 
     def __post_init__(self):
         if self.latent > 0 and self.T_l <= self.T_s:
@@ -122,14 +125,31 @@ def slurry(phi_p: float, rho_p: float, cp_p: float, k_p: float, L_p: float, T_s:
 
 # --- channel hydraulics -------------------------------------------------------------
 
+def poiseuille_rect(a: float) -> float:
+    """Darcy f Re of a fully developed laminar rectangular duct, aspect ratio a = min/max.
+
+    Shah & London (1978), Laminar Flow Forced Convection in Ducts: polynomial fit,
+    56.9 for a square duct, 96 for parallel plates.
+    """
+    return 96.0 * (1 - 1.3553 * a + 1.9467 * a**2 - 1.7012 * a**3 + 0.9564 * a**4 - 0.2537 * a**5)
+
+
+def nusselt_rect_h1(a: float) -> float:
+    """Fully developed laminar Nu (H1, constant axial flux, four walls heated), aspect ratio a = min/max.
+
+    Shah & London (1978): 3.61 for a square duct, 8.235 for parallel plates.
+    """
+    return 8.235 * (1 - 2.0421 * a + 3.0853 * a**2 - 2.4765 * a**3 + 1.0578 * a**4 - 0.1861 * a**5)
+
+
 @dataclass
 class ColdPlate:
     """N parallel rectangular microchannels, flow along the die.
 
-    nu: Nusselt number (constant, laminar; 4.36 is the constant-flux circular
-    duct value, used as a placeholder for the rectangular channels).
-    poiseuille: Darcy f Re (64 for a circular duct; a rectangular duct of
-    aspect ratio 0.15 has about 76, so 64 underestimates the pressure drop).
+    nu, poiseuille: None uses the Shah & London (1978), Laminar Flow Forced
+    Convection in Ducts, rectangular-duct correlations at the channel aspect
+    ratio (Nu for H1, four walls heated). They are fully developed values with
+    no entrance effects, which would raise h. Explicit numbers override.
     area_ratio: wetted area / die area; None derives it from the channel
     perimeter (all four walls) and the die area passed to h_eff().
     fin_eff: fin efficiency applied to the wetted area.
@@ -138,8 +158,8 @@ class ColdPlate:
     w_c: float = 0.3e-3
     h_c: float = 2e-3
     length: float = 28e-3
-    nu: float = 4.36
-    poiseuille: float = 64.0
+    nu: float | None = None
+    poiseuille: float | None = None
     fin_eff: float = 0.8
     area_ratio: float | None = None
 
@@ -147,6 +167,18 @@ class ColdPlate:
     def flow_area(self) -> float:
         """Total cross-section of all channels (m^2)."""
         return self.n_channels * self.w_c * self.h_c
+
+    @property
+    def aspect(self) -> float:
+        return min(self.w_c, self.h_c) / max(self.w_c, self.h_c)
+
+    @property
+    def nu_value(self) -> float:
+        return nusselt_rect_h1(self.aspect) if self.nu is None else self.nu
+
+    @property
+    def poiseuille_value(self) -> float:
+        return poiseuille_rect(self.aspect) if self.poiseuille is None else self.poiseuille
 
     @property
     def d_h(self) -> float:
@@ -173,7 +205,7 @@ class ColdPlate:
         Re = self.reynolds(coolant, Q)
         if Re > 2300:
             warnings.warn(f"Re = {Re:.0f} > 2300: laminar correlations no longer valid")
-        f = self.poiseuille / Re
+        f = self.poiseuille_value / Re
         return f * self.length / self.d_h * coolant.rho * self.velocity(Q) ** 2 / 2
 
     def pumping_power(self, coolant: Coolant, Q: float) -> float:
@@ -181,7 +213,7 @@ class ColdPlate:
         return self.pressure_drop(coolant, Q) * Q
 
     def h_conv(self, coolant: Coolant) -> float:
-        return self.nu * coolant.k / self.d_h
+        return self.nu_value * coolant.nu_factor * coolant.k / self.d_h
 
     def h_eff(self, coolant: Coolant, die_area: float) -> float:
         """Convective h referred to die area, W/m^2/K."""
@@ -243,7 +275,7 @@ class CooledGPU:
         # each segment carries 1/n_seg of the GPU power
         n = self.n_seg
         for c in self.cases:
-            c._workload = lambda t, w=workload, n=n: w(t) / n
+            c.set_workload(lambda t, w=workload, n=n: w(t) / n)
 
     def _junction(self) -> float:
         return max(float(c.model.T.max()) for c in self.cases)

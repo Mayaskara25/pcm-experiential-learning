@@ -116,6 +116,10 @@ class GPUCase:
                            [HeatSource(self._power, "bottom")],
                            T0=stack.T_coolant if T0 is None else T0)
 
+    def set_workload(self, workload) -> None:
+        """Set the GPU power profile (W, as a function of model time) used by model steps."""
+        self._workload = workload
+
     def _power(self, t: float) -> float:
         return 0.0 if self._workload is None else self._workload(t) * self.power_scale
 
