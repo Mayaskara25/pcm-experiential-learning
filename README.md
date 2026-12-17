@@ -25,6 +25,7 @@ This README is the hand-off document. It says what has been decided, what exists
 | Coolant loop + PCM tank model | Done | `loop.py`, `scripts/loop_buffer_study.py` |
 | Supercooling (nucleation hysteresis) | Done | `solver.py`, `tests/test_supercooling.py` |
 | Anisotropic k and aligned-fibre composites | Done | `materials.py`, `tests/test_anisotropy.py` |
+| Dashboard (session 4) | Done: NiceGUI app with case tree, properties, Temperature / Liquid fraction / 3D / Mesh / Compare tabs, playback, charts, dark mode. Missing vs mockup: bundled IBM Plex fonts, menu bar, saved cases, exports; trace upload untested | `src/pcmsim/app/` |
 | Material property table | Placeholders only; every PCM row is `unverified`/`placeholder` | `data/materials/properties.csv` |
 | Benchmark data | Not started (team task) | `data/benchmarks/` |
 
@@ -143,7 +144,7 @@ Deck fixes still to do:
 ## How to run
 
 ```bash
-uv venv --system-site-packages .venv && uv pip install --python .venv/bin/python -e ".[dev]"
+uv venv --system-site-packages .venv && uv pip install --python .venv/bin/python -e ".[dev,app]"
 ```
 ```bash
 .venv/bin/python -m pytest -q
@@ -153,6 +154,11 @@ uv venv --system-site-packages .venv && uv pip install --python .venv/bin/python
 ```
 ```bash
 .venv/bin/python scripts/demo_figures.py results/n1_map_example.csv
+```
+
+Dashboard (offline, http://127.0.0.1:8080):
+```bash
+.venv/bin/python -m pcmsim.app
 ```
 
 Speed: one PCM-vs-copper comparison (4 periodic runs) takes about 2 s; the 30-point example sweep takes about 30 s on 8 cores.
