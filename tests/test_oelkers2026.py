@@ -45,3 +45,12 @@ def test_apparatus_capacity_slows_early_rise_only():
     i2 = np.searchsorted(t, 2.0)
     assert z3[i2] < 0.8 * z0[i2]
     assert abs(z3[-1] - z0[-1]) < 1e-3
+
+
+def test_fin_pcm_contact_delays_melting_only():
+    """Fin-PCM contact resistance slows heat into the PCM: less suppression at 5 s, same steady Zth."""
+    t, z0 = oelkers2026_zth(R1, R2, 17.129, 27.424, c_app=3.0, **COARSE)
+    _, zc = oelkers2026_zth(R1, R2, 17.129, 27.424, c_app=3.0, r_c=2e-3, **COARSE)
+    i5 = np.searchsorted(t, 5.0)
+    assert zc[i5] > z0[i5] + 0.02
+    assert abs(zc[-1] - z0[-1]) < 2e-3

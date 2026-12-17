@@ -91,8 +91,12 @@ class Model:
     """A grid, its boundary conditions and heat sources, plus the current state."""
 
     def __init__(self, grid: Grid, boundaries: list[Boundary], sources: list[HeatSource],
-                 T0: float, tol: float = 1e-6, max_iter: int = 60):
+                 T0: float, tol: float = 1e-6, max_iter: int = 60,
+                 contact: dict[tuple[str, str], float] | None = None):
+        """contact: {(material name, material name): R_c in K m^2/W}, a thermal contact resistance added on
+        every internal face between cells of those two materials (order of the pair does not matter)."""
         self.grid = grid
+        self.contact = dict(contact or {})
         self.props = grid.props()
         self.boundaries = boundaries
         self.sources = sources
@@ -129,6 +133,16 @@ class Model:
         self._y_area = np.broadcast_to((dx * depth)[None, :], (ny - 1, nx)).ravel()
         self._y_da = np.broadcast_to(dy[:-1, None] / 2, (ny - 1, nx)).ravel()
         self._y_db = np.broadcast_to(dy[1:, None] / 2, (ny - 1, nx)).ravel()
+        # contact resistance per face (K m^2/W), zero unless the face joins a listed material pair
+        names = [m.name for m in self.grid.materials]
+        rc = np.zeros((len(names), len(names)))
+        for (a, b), r in self.contact.items():
+            if a not in names or b not in names:
+                raise ValueError(f"contact pair {(a, b)} not in grid materials {names}")
+            rc[names.index(a), names.index(b)] = rc[names.index(b), names.index(a)] = r
+        mid = self.grid.mat_id.ravel()
+        self._x_rc = rc[mid[self._xa], mid[self._xb]]
+        self._y_rc = rc[mid[self._ya], mid[self._yb]]
 
     def _build_boundaries(self):
         """Per boundary face: cell index, area-weighted 'h' (inf for Dirichlet), T_b, half distance."""
@@ -175,8 +189,8 @@ class Model:
     def _conductances(self, ky, kx=None):
         """Face conductances (W/K); kx defaults to ky (isotropic)."""
         kx = ky if kx is None else kx
-        gx = self._x_area / (self._x_da / kx[self._xa] + self._x_db / kx[self._xb])
-        gy = self._y_area / (self._y_da / ky[self._ya] + self._y_db / ky[self._yb])
+        gx = self._x_area / (self._x_da / kx[self._xa] + self._x_db / kx[self._xb] + self._x_rc)
+        gy = self._y_area / (self._y_da / ky[self._ya] + self._y_db / ky[self._yb] + self._y_rc)
         kb = np.where(self._b_xnormal, kx[self._b_cell], ky[self._b_cell])
         r = self._b_half / kb
         with np.errstate(divide="ignore"):

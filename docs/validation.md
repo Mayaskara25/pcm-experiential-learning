@@ -68,31 +68,40 @@ their model melted too early unless a lumped 3 J/K was added for the heater, rub
 heat bidirectionally"). We add the same 3 J/K (`c_app`, taken from the paper, not fitted) to the epoxy layer. Equivalent to
 ~1.3 mm of extra copper over the footprint. `--c-app 0` reproduces the first run.
 
+Fin–PCM contact resistance r_c (K m²/W) on every copper–hexadecane face (fin sides and gap floor), the one parameter fitted
+to melting data: `scripts/fit_oelkers_contact.py` refits R1, R2 on the reference for each r_c, then scores the suppression
+curve of ONE case (HeatFlux 4.25 W/cm², Tf 17.1 °C); `results/oelkers2026_contactfit.csv`. Optimum r_c = 2e-3
+(suppression RMS 0.092 -> 0.084 K/W; peak 0.265 vs 0.267 K/W at 8.6 vs 10 s; 4e-3 already overshoots the timing). It does
+not change the reference fit (0.031). `--r-c 0` gives the c_app-only run.
+
 Calibration (reference curves at Tf = 25 °C, no melting; only R1 and R2 fitted; c_app = 3 J/K):
 | Series | R1 (K m²/W) | R2 (K m²/W) | RMS Zth (K/W) | max (K/W) | RMS without c_app |
 |---|---|---|---|---|---|
 | HeatFlux | 1.7e-6 (at lower bound) | 4.56e-4 | 0.033 | 0.068 | 0.064 |
 | ColdSideTemperature (reassembled stack) | 1.7e-6 (at lower bound) | 2.29e-4 | 0.020 | 0.042 | 0.034 |
 
-Blind predictions (no refit), melting cases, c_app = 3 J/K (without it in brackets):
-- HeatFlux series (Tf 17.1 °C, 0.43–4.25 W/cm²): RMS Zth 0.076–0.150, mean 0.097 K/W (0.113); suppression RMS mean 0.092
-  (0.119). Peak suppression 0.31 vs 0.27 K/W measured at 4.25 W/cm² (0.38), 0.57 vs 0.39 at 1.28 (0.61): overprediction now
-  15–110 %, largest at low flux. Peak still early: 5.9 vs 10 s at 4.25 W/cm², 17 vs 27 s at 1.28.
-- ColdSideTemperature series (Tf 3.4–20.1 °C): RMS Zth 0.023–0.114, mean 0.056 K/W (0.067); the model correctly predicts no
-  melting at Tf ≤ 5.3 and ≥ 18.1 °C, and a suppression window in between; the measured suppression is smaller.
+Blind predictions (no refit; c_app = 3 J/K, r_c = 2e-3 fitted on the 4.25 W/cm² case only). In brackets: c_app only, then
+the first run with neither:
+- HeatFlux series (Tf 17.1 °C, 0.43–4.25 W/cm²): RMS Zth 0.062–0.115, mean 0.075 K/W (0.097, 0.113); suppression RMS mean
+  0.063 (0.092, 0.119). Peak suppression within 8 % for 2.1–4.25 W/cm², 17 % at 1.28 (0.46 vs 0.39), 25–68 % over at
+  0.43–0.85 W/cm²; peak time within 10–25 % for q ≥ 1.28 (e.g. 21 vs 27 s at 1.28; was 17 s), late by 45 % at 0.43.
+- ColdSideTemperature series (Tf 3.4–20.1 °C, separately reassembled stack): RMS Zth 0.023–0.112, mean 0.055 K/W (0.056,
+  0.067); the model correctly predicts no melting at Tf ≤ 5.3 and ≥ 18.1 °C and a window in between; the measured
+  suppression is still smaller (peak ratio up to 2.0, was 2.8).
 - Solid hexadecane k (0.143–0.35) and cp (1800–2210) change results by < 0.002 K/W; a rising cold side changes them by < 0.02.
 
 Grid: production vs doubled cells 0.8 % in steady Zth; doubled steps < 0.2 %; coarse test grid 1.7 %.
 (Before adding the graphite-sheet layer the steady Zth changed 7 % with grid, because heat left only through fin-tip cells.)
 
 Main discrepancies and likely causes:
-1. Model melts earlier and buffers more. Tested (`scripts/fit_oelkers_fill.py`): an effective fill fraction (gap partly void)
-   and a hexadecane film over the fin tips fix the peak size but move it earlier, so they do not explain it
-   (`results/oelkers2026_fillfit.csv`). The IJHMT paper says the finned region is fully impregnated (void fraction 0.51 for
-   their sample), so fill = 1 is the right default. The apparatus mass (above) explains part of the delay; scanning it
-   (`results/oelkers2026_fillfit_capp.csv`, coarse grid) keeps improving up to 6 J/K (peak at 6.2 s vs 10 s) and frees R1
-   from its bound above 4.5 J/K, but we keep the paper's 3 J/K rather than fit it. Remaining candidates: fin–PCM contact
-   resistance, and the rubber spacer acting as a diffusive (time-growing) capacity rather than a lump.
+1. Model melted earlier and buffered more. Fill fraction and a tip film fix the size but move the peak earlier, so they
+   do not explain it (`results/oelkers2026_fillfit.csv`); the IJHMT paper says the fins are fully impregnated, so fill = 1.
+   The apparatus mass (from the paper) explains part of the delay; a fin–PCM contact resistance (fitted) explains most of
+   the rest. But r_c = 2e-3 K m²/W is large: it equals ~50 µm of air or ~0.3 mm of hexadecane, against typical
+   solid–liquid contact values of 1e-5–1e-4. Read it as an effective lump for slow heat entry into the gap, plausibly
+   shrinkage voids at the fin walls when hexadecane freezes (~10 % volume), plus anything the 2D model misses (rubber
+   spacer as a growing diffusive capacity, c_app scanning up to 6 J/K also helped). Do not quote it as a contact
+   property. The remaining low-flux overprediction (25–68 % at ≤ 0.85 W/cm²) is where a lumped r_c cannot help.
 2. Measured melting runs end at a 0.05–0.1 K/W higher steady Zth than the reference; the model has none. Plausible cause:
    solid hexadecane near the cold plate shrinks (~10 % on freezing) and raises the contact resistance at the TIM, which the
    paper says the PCM partly acts as. Not modelled.
@@ -101,6 +110,8 @@ Main discrepancies and likely causes:
    so R1 seen by Th is small. Consistent, not resolved.
 
 Verdict: the solver reproduces the existence, timing order and Tf window of melt-driven Zth suppression without tuning to
-melting data and, with the apparatus mass the authors themselves report, predicts the suppression peak within 15 % at the highest flux
-(up to 2x at the lowest) and about 1.7x early. Good enough to support comparative claims; not yet for absolute ones.
+melting data. With the apparatus mass the authors report and one effective fin–PCM resistance fitted on a single case, it
+predicts the other HeatFlux cases' suppression peak within 8–17 % and its timing within 10–25 % for q ≥ 1.28 W/cm²; low
+flux and the reassembled ColdSideTemperature stack are still overpredicted (up to 2x). Good enough for comparative claims
+and for absolute claims at GPU-like flux; the r_c value itself is a fitted lump, not a measured property.
 

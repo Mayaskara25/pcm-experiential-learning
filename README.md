@@ -19,7 +19,7 @@ This README is the hand-off document. It says what has been decided, what exists
 | Solver core (session 1) | Done: implicit 2D enthalpy solver, 20 tests pass (Stefan front within 2 %, steady conduction exact, energy residual about 1e-10 relative) | `src/pcmsim/`, `tests/` |
 | Study tooling (part of session 3) | Done: GPU stack builder with copper baselines, periodic-steady-state runner, melting-point window, workloads incl. nvidia-smi import, rainflow, parallel sweep, demo figures | `cases.py`, `study.py`, `design.py`, `sweep.py`, `scripts/demo_figures.py`, `configs/n1_map_example.yaml` |
 | Validation vs Singh 2021 (code-to-code) | Done: 21 Fig. 9 points mean 0.32 °C, max 1.7 °C; 48 Fig. 11 points mean 0.19 °C, max 0.84 °C (references read by eye) | `docs/validation.md`, `scripts/validate_singh2021.py` |
-| Validation vs Oelkers 2026 (experiment) | Done, qualitative: blind melting predictions RMS 0.02–0.15 K/W (mean 0.10 HF, 0.06 CST) with the 3 J/K heater-side mass from Oelkers IJHMT 2026; peak suppression 0.31 vs 0.27 K/W at 4.25 W/cm², about 1.7x early; fill fraction ruled out | `data/benchmarks/oelkers2026/`, `docs/validation.md` |
+| Validation vs Oelkers 2026 (experiment) | Done: with the 3 J/K heater-side mass (from IJHMT 2026) and one fin–PCM contact resistance fitted on a single case (2e-3 K m²/W, an effective lump), blind HeatFlux peaks within 8–17 % and timing within 10–25 % for q ≥ 1.28 W/cm²; mean RMS 0.075 (HF), 0.055 K/W (CST); low flux still up to 2x over | `data/benchmarks/oelkers2026/`, `docs/validation.md` |
 | Validation vs Hoe 2022 single-melt optimum | Not started (needs the formula from the paper) | |
 | Coolant/slurry model | Done: segmented channel coupled to 2D stacks, equal-pumping-power solver, Shah & London correlations, Nu-enhancement break-even study | `coolant.py`, `scripts/compare_coolants.py`, `scripts/slurry_breakeven.py` |
 | Coolant loop + PCM tank model | Done | `loop.py`, `scripts/loop_buffer_study.py` |
@@ -171,7 +171,7 @@ Speed: one PCM-vs-copper comparison (4 periodic runs) takes about 2 s; the 30-po
 - Geometry: half unit cell of a finned buffer layer (copper fin + PCM) between die/TIM and lid, uniform heating, cold plate as an effective h on the lid. Default dimensions in `cases.GPUStack` are assumptions, not product data.
 - Early finding (placeholder properties): a PCM layer in series with the heat path loses to copper by 5–60 K at cold-plate h (5e4 W/m²K), because its conduction penalty outweighs the buffering. A bounded window where PCM wins by a few K appears at h about 3e3 W/m²K with partial melting (see `demo_dT_map_h3e+03.png`). This is the N1 map working; re-run once properties are verified.
 - Melting-point window (`design.melting_window`) is a 1D estimate; the 2D runs check it.
-- Not yet modelled: solid-solid PCMs are treated as melting with no volume change, natural convection, contact resistance between fins and PCM.
+- Not yet modelled: solid-solid PCMs are treated as melting with no volume change, natural convection. Fin–PCM contact resistance is available (`Model(contact=...)`) but has no measured value; Oelkers fit gives an effective 2e-3 K m²/W.
 
 ## Next step
 

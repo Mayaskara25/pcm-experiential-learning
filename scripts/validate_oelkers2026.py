@@ -31,12 +31,16 @@ CST_REF = "ColdSideTemperature_series/heating/Tf_25.0C_reference_q_4.25Wcm2_heat
 # heater-side apparatus heat capacity, J/K: the value Oelkers et al. IJHMT 2026 fitted for their 0-D model
 # (not fitted here); 0 reproduces the first validation run
 C_APP = float(sys.argv[sys.argv.index("--c-app") + 1]) if "--c-app" in sys.argv else 3.0
+# fin-PCM contact resistance, K m^2/W: fitted on ONE melting case (HF 4.25 W/cm2) by scripts/fit_oelkers_contact.py;
+# --r-c 0 gives the c_app-only run
+R_C = float(sys.argv[sys.argv.index("--r-c") + 1]) if "--r-c" in sys.argv else 2e-3
 SENS_CASES = {"HF q4.25": ("HF", 4.25), "HF q1.28": ("HF", 1.28), "CST Tf10.3": ("CST", 10.3)}
 
 
 def run(R1, R2, Tf, P, tm, solid=(None, None), grid=PROD, **kw):
     hexa = oelkers2026_materials(*solid)[0]
     kw.setdefault("c_app", C_APP)
+    kw.setdefault("r_c", R_C)
     t, z = oelkers2026_zth(R1, R2, Tf, P, hexa=hexa, **grid, **kw)
     return np.interp(np.log(tm), np.log(t), z)
 
