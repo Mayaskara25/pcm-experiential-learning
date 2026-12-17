@@ -20,6 +20,7 @@ This README is the hand-off document. It says what has been decided, what exists
 | Study tooling (part of session 3) | Done: GPU stack builder with copper baselines, periodic-steady-state runner, melting-point window, workloads incl. nvidia-smi import, rainflow, parallel sweep, demo figures | `cases.py`, `study.py`, `design.py`, `sweep.py`, `scripts/demo_figures.py`, `configs/n1_map_example.yaml` |
 | Validation vs Singh 2021 (code-to-code) | Done: 21 Fig. 9 points mean 0.32 °C, max 1.7 °C; 48 Fig. 11 points mean 0.19 °C, max 0.84 °C (references read by eye) | `docs/validation.md`, `scripts/validate_singh2021.py` |
 | Validation vs Oelkers 2026 (experiment) | Done: with the 3 J/K heater-side mass (from IJHMT 2026) and one fin–PCM contact resistance fitted on a single case (2e-3 K m²/W, an effective lump), blind HeatFlux peaks within 8–17 % and timing within 10–25 % for q ≥ 1.28 W/cm²; mean RMS 0.075 (HF), 0.055 K/W (CST); low flux still up to 2x over | `data/benchmarks/oelkers2026/`, `docs/validation.md` |
+| Real-GPU test (GTX 1650 Mobile, local LLM bursts, ~25 W/cm²) | Done: fit on short bursts, 240 s burst blind: RMS 2.2 K, peak 61.3 vs 61.1 °C (2-node sink; cool-down 5 K low, sink side is a fitted lump). What-if: 1 mm PCM layer under the block +8 K, sink-side PCM −2 to −3 K only with T_m at sink temperature | `src/pcmsim/laptop.py`, `scripts/record_llm_trace.py`, `scripts/gtx1650_llm_validation.py`, `data/traces/llm_bursts.csv` |
 | Validation vs Hoe 2022 single-melt optimum | Not started (needs the formula from the paper) | |
 | Coolant/slurry model | Done: segmented channel coupled to 2D stacks, equal-pumping-power solver, Shah & London correlations, Nu-enhancement break-even study | `coolant.py`, `scripts/compare_coolants.py`, `scripts/slurry_breakeven.py` |
 | Coolant loop + PCM tank model | Done | `loop.py`, `scripts/loop_buffer_study.py` |
@@ -27,7 +28,7 @@ This README is the hand-off document. It says what has been decided, what exists
 | Anisotropic k and aligned-fibre composites | Done | `materials.py`, `tests/test_anisotropy.py` |
 | Dashboard (session 4) | Done: NiceGUI app with case tree, properties, Temperature / Liquid fraction / 3D / Mesh / Compare tabs, playback, charts, dark mode. Missing vs mockup: bundled IBM Plex fonts, menu bar, saved cases, exports; trace upload untested | `src/pcmsim/app/` |
 | Material property table | Partly verified: Field's metal, In/Bi/Sn alloys (Maiorine 2025, measured), hexadecane (Oelkers 2025); paraffins, gallium, NPG still placeholders/unverified; liquid k of metals not measured | `data/materials/properties.csv` |
-| Benchmark data | Not started (team task) | `data/benchmarks/` |
+| Benchmark data | Done: Singh 2021 Figs. 9 and 11 (by eye), Oelkers 2026 Zth set (Zenodo, local), own GTX 1650 LLM trace | `data/benchmarks/`, `data/traces/` |
 
 ## Research framing (decided 2026-12-17, replaces G1–G3 lead)
 
@@ -154,6 +155,14 @@ uv venv --system-site-packages .venv && uv pip install --python .venv/bin/python
 ```
 ```bash
 .venv/bin/python scripts/demo_figures.py results/n1_map_example.csv
+```
+
+Real-GPU test (needs AC power; records ~15 min of LLM bursts on the GTX 1650, then fits and predicts, ~15 min):
+```bash
+.venv/bin/python scripts/record_llm_trace.py
+```
+```bash
+.venv/bin/python scripts/gtx1650_llm_validation.py
 ```
 
 Dashboard (offline, http://127.0.0.1:8080):

@@ -53,6 +53,34 @@ remark, not a model issue.
 `data/traces/laptop_idle_30s.csv`: 30 s of GTX 1650 nvidia-smi at 200 ms (137 samples, median spacing 0.21 s, 1–10 W).
 `load_nvidia_smi`, `resample` (1 s) and `scale` (150–700 W) all work on it.
 
+## Level 4: real GPU, GTX 1650 Mobile under local-LLM bursts — done 2026-12-17 (lumped sink; see limits)
+Load: Qwen2.5-0.5B (Q4_K_M) on the CUDA build of llama.cpp, 2 streams of long-prompt completions; schedule 60 s idle, bursts
+of 10, 10, 10, 30, 30, 60 s, then 240 s on and 240 s off (`scripts/record_llm_trace.py`, on AC power; on battery the driver
+caps the card at 10 W). Trace: `data/traces/llm_bursts.csv` (+ `.schedule.json`), nvidia-smi at 100 ms, 8115 samples,
+1–52 W (about 33 W plateau with spikes to 50 W during prompt processing), temperature.gpu 39–61 °C. Peak flux about 25 W/cm²
+on the ~200 mm² TU117 die, six times the Oelkers maximum.
+
+Model (`pcmsim.laptop`): 1D die (0.75 mm Si) / 50 µm grease / 1 mm Cu contact block, h_eff to a lumped heat-sink node
+(C_s, R_s to ambient), optionally a slow second node (C_2, R_2: chassis, CPU side of the shared heat pipes). Fitted on the
+bursts before the 240 s one; the 240 s burst and cool-down are blind (`scripts/gtx1650_llm_validation.py`, ~15 min).
+
+| Model | RMS fit (K) | RMS blind (K) | 240 s peak, meas 61.1 °C | end of cool-down, meas 41.1 °C |
+|---|---|---|---|---|
+| 1 sink node | 0.81 | 3.1 | 57.4 | 38.3 |
+| 2 nodes | 0.71 | 2.2 | 61.3 | 36.2 |
+| 2 nodes, fit on whole trace (not blind) | 1.0 | 0.9 | 61.4 | 40.6 |
+
+h_eff fits at 4.5–4.6e4 W/m²K in all three, R_s 0.26–0.30 K/W, C_s 56–77 J/K. The short bursts cannot identify the slow node
+(its time constant is minutes): the two-node blind fit gets the peak but cools too far, and the whole-trace fit drives
+T_amb to its 10 °C bound with C_2 R_2 ≈ 95 min, i.e. it is absorbing the fan curve (fan speed is not reported) and the CPU
+share. So: die-side transient is well captured (fast bursts within 1 K), the sink side is a fitted lump, not physics.
+
+What-ifs on the measured power trace with the whole-trace fit (placeholder paraffin, `results/gtx1650_llm_whatif.csv`):
+- 1 mm finned paraffin (30 % Cu) between grease and contact block: +8.2 to +8.3 K on the peak for any T_m 35–60 °C;
+  1 mm of copper there: +0.4 K. Same verdict as the data-center stack: latent heat in series with the die loses at real flux.
+- 10 g / 30 g paraffin on the heat-sink node (UA 2 W/K assumed): −2.3 K / −2.8 K at best, only when T_m sits at the sink
+  temperature (43–46 °C), not near the die temperature; < 0.5 K otherwise.
+
 ## Level 3b: experiment, Oelkers et al. 2026 Zth dataset — done 2026-12-17 (qualitative agreement)
 Data: Zenodo doi:10.5281/zenodo.23852372 (local, not in git). Geometry and stack from Oelkers et al. ITherm 2025
 (doi:10.1109/ITherm55376.2025.11235688), see `docs/data-extraction-round4.md` §1. Case: `pcmsim.benchmarks.oelkers2026_*`;
