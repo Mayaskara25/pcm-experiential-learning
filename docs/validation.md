@@ -112,6 +112,6 @@ Main discrepancies and likely causes:
 Verdict: the solver reproduces the existence, timing order and Tf window of melt-driven Zth suppression without tuning to
 melting data. With the apparatus mass the authors report and one effective fin–PCM resistance fitted on a single case, it
 predicts the other HeatFlux cases' suppression peak within 8–17 % and its timing within 10–25 % for q ≥ 1.28 W/cm²; low
-flux and the reassembled ColdSideTemperature stack are still overpredicted (up to 2x). Good enough for comparative claims
-and for absolute claims at GPU-like flux; the r_c value itself is a fitted lump, not a measured property.
+flux and the reassembled ColdSideTemperature stack are still overpredicted (up to 2x). Good enough for comparative claims;
+absolute claims only within the tested 1.3–4.3 W/cm² (GPU dies run at tens of W/cm², untested); the r_c value itself is a fitted lump, not a measured property.
 
