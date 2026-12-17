@@ -4,6 +4,11 @@ Enthalpy H is volumetric (J/m^3), referenced to zero at the solidus T_s.
 Between T_s and T_l the latent heat is released linearly, so the liquid
 fraction is H / H_l, where H_l is the enthalpy at the liquidus.
 Non-PCM solids have L = 0 and cp_s = cp_l, so H is linear in T.
+
+Supercooling: a fully liquid cell of a material with T_supercool > 0 can stay
+liquid below T_l. Such a cell (flag `sc`) sits on the liquid branch extended
+downward, H = H_l + C_l (T - T_l), with no latent release, until the solver
+nucleates it and it returns to the normal curve (H is conserved).
 """
 from __future__ import annotations
 
@@ -28,7 +33,7 @@ class Material:
     L: float = 0.0  # J/kg
     T_s: float = 0.0  # solidus, deg C
     T_l: float = 0.0  # liquidus, deg C
-    T_supercool: float = 0.0  # K below T_s before freezing starts (not yet used by the solver)
+    T_supercool: float = 0.0  # K below T_s before freezing starts (see CellProps `sc`)
     status: str = ""
     source: str = ""
     kx_factor: float = 1.0  # k_x / k_y, applied to solid and liquid; 1 = isotropic
@@ -187,6 +192,7 @@ class CellProps:
         self.k_s, self.k_l, self.L = col("k_s"), col("k_l"), col("L")
         self.kx_factor = col("kx_factor")
         self.T_s, self.T_l = col("T_s"), col("T_l")
+        self.T_supercool = col("T_supercool")
         self.is_pcm = self.L > 0
         dT = np.maximum(self.T_l - self.T_s, _MUSHY_MIN)
         cp_m = 0.5 * (self.cp_s + self.cp_l)
@@ -202,17 +208,23 @@ class CellProps:
                         np.where(T <= self.T_l, self._C_m * x,
                                  self.H_l + self._C_l * (T - self.T_l)))
 
-    def T_from_H(self, H):
-        return np.where(H < 0, self.T_s + H / self._C_s,
-                        np.where(H <= self.H_l, self.T_s + H / self._C_m,
-                                 self.T_l + (H - self.H_l) / self._C_l))
+    def T_from_H(self, H, sc=None):
+        """Temperature at enthalpy H; cells with sc=True use the extended liquid branch."""
+        T = np.where(H < 0, self.T_s + H / self._C_s,
+                     np.where(H <= self.H_l, self.T_s + H / self._C_m,
+                              self.T_l + (H - self.H_l) / self._C_l))
+        if sc is None:
+            return T
+        return np.where(sc, self.T_l + (H - self.H_l) / self._C_l, T)
 
-    def capacity(self, H):
+    def capacity(self, H, sc=None):
         """dH/dT (J/m^3K) at enthalpy H; the mushy branch includes the latent slope."""
-        return np.where(H < 0, self._C_s, np.where(H <= self.H_l, self._C_m, self._C_l))
+        C = np.where(H < 0, self._C_s, np.where(H <= self.H_l, self._C_m, self._C_l))
+        return C if sc is None else np.where(sc, self._C_l, C)
 
-    def liquid_fraction(self, H):
-        return np.where(self.is_pcm, np.clip(H / self.H_l, 0.0, 1.0), 0.0)
+    def liquid_fraction(self, H, sc=None):
+        fl = np.where(self.is_pcm, np.clip(H / self.H_l, 0.0, 1.0), 0.0)
+        return fl if sc is None else np.where(sc, 1.0, fl)
 
     def conductivity(self, fl):
         return self.k_s + fl * (self.k_l - self.k_s)

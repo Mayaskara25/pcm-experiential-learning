@@ -5,6 +5,13 @@ H(T) is handled with the Voller-Swaminathan linearisation: each iteration
 solves for T with H ~ H_k + C_k (T - T_k), then updates H and resets
 T = T(H). Conductivity is lagged one iteration (it depends on liquid fraction).
 
+Supercooling: each cell carries a `nucleated` flag. A fully liquid cell of a
+material with T_supercool > 0 is un-nucleated and follows the liquid branch
+extended below T_l (no latent release) until its temperature falls below
+T_s - T_supercool; it then nucleates and returns to the normal H(T) curve
+(recalescence). It becomes un-nucleated again once fully liquid. The flag is
+updated between steps; only the H <-> T map changes, so energy is conserved.
+
 Energy balance per step: V (H_new - H_old) summed over cells equals
 (heat in - heat out) * dt. The residual is logged every step.
 """
@@ -95,6 +102,9 @@ class Model:
         self.t = 0.0
         self.H = self.props.H_from_T(np.full(grid.n, float(T0)))
         self.T = self.props.T_from_H(self.H)
+        p = self.props
+        self._can_supercool = p.is_pcm & (p.T_supercool > 0)
+        self.nucleated = ~(self._can_supercool & (self.H >= p.H_l))
         self._build_index()
         self._build_boundaries()
         self._build_sources()
@@ -173,6 +183,27 @@ class Model:
             gb = self._b_area / (r + np.where(np.isinf(self._b_h), 0.0, 1.0 / self._b_h))
         return np.concatenate([gx, gy]), gb
 
+    @property
+    def supercooled(self) -> np.ndarray:
+        """Mask of cells that are liquid below T_l on the metastable branch."""
+        return ~self.nucleated & (self.T < self.props.T_l)
+
+    def _sc(self):
+        """Branch flag for the property maps; None keeps the plain curve."""
+        return None if not self._can_supercool.any() else ~self.nucleated
+
+    def _update_nucleation(self):
+        """Flip flags from the end-of-previous-step state and remap T on the new branch."""
+        if not self._can_supercool.any():
+            return
+        p = self.props
+        melted = self._can_supercool & (self.H >= p.H_l)
+        trigger = ~self.nucleated & (self.T < p.T_s - p.T_supercool)
+        nucleated = (self.nucleated | trigger) & ~melted
+        if (nucleated != self.nucleated).any():
+            self.nucleated = nucleated
+            self.T = p.T_from_H(self.H, self._sc())
+
     def source_power(self, t: float) -> np.ndarray:
         q = np.zeros(self.grid.n)
         for idx, frac, power in self._src:
@@ -186,14 +217,16 @@ class Model:
         n = self.grid.n
         t_eval = self.t + dt / 2 if power_time is None else power_time
         Q = self.source_power(t_eval)
+        self._update_nucleation()
+        sc = self._sc()
         H_old = self.H
         H, T = H_old.copy(), self.T.copy()
         bc = self._b_cell
         converged = False
         for it in range(1, self.max_iter + 1):
-            kx, ky = self.props.conductivity_xy(self.props.liquid_fraction(H))
+            kx, ky = self.props.conductivity_xy(self.props.liquid_fraction(H, sc))
             g, gb = self._conductances(ky, kx)
-            C = self.props.capacity(H)
+            C = self.props.capacity(H, sc)
             diag = self.V * C / dt
             diag = diag + np.bincount(np.concatenate([self._xa, self._ya]), g, n) \
                 + np.bincount(np.concatenate([self._xb, self._yb]), g, n) \
@@ -202,7 +235,7 @@ class Model:
             rhs = self.V * (C * T - (H - H_old)) / dt + Q + np.bincount(bc, gb * self._b_T, n)
             T_lin = splu(A).solve(rhs)
             H = H + C * (T_lin - T)
-            T_new = self.props.T_from_H(H)
+            T_new = self.props.T_from_H(H, sc)
             change = np.max(np.abs(T_lin - T))
             T = T_new
             if change < self.tol:
@@ -225,7 +258,7 @@ class Model:
         return (self.T if values is None else values).reshape(self.grid.ny, self.grid.nx)
 
     def liquid_fraction(self) -> np.ndarray:
-        return self.props.liquid_fraction(self.H)
+        return self.props.liquid_fraction(self.H, self._sc())
 
     def stored_energy(self) -> float:
         return float(np.sum(self.V * self.H))
