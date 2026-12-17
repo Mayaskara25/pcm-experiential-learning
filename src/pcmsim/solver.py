@@ -144,6 +144,20 @@ class Model:
             w = a * _span_weights(coord, size, s.span)
             self._src.append((idx, w / w.sum(), s.power))
 
+    def set_boundary_T(self, values) -> None:
+        """Set the ambient temperature of the Robin boundary faces (deg C).
+
+        A scalar applies to every Robin face (Dirichlet faces keep their value);
+        an array must have one entry per boundary face, in construction order.
+        """
+        if np.ndim(values) == 0:
+            self._b_T = np.where(np.isinf(self._b_h), self._b_T, float(values))
+        else:
+            values = np.asarray(values, float)
+            if values.shape != self._b_T.shape:
+                raise ValueError("need one temperature per boundary face")
+            self._b_T = values.copy()
+
     # --- per-iteration assembly ------------------------------------------------
 
     def _conductances(self, k):

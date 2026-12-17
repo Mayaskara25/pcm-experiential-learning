@@ -44,7 +44,7 @@ The melting-point window (M1) applies to both: for the buffer layer, between idl
 Secondary results: how far the optimal filler fraction moves with the k(φ) model (a design band, not one number), and where Hoe 2022's single-melt optimum fails under repeated pulses.
 
 Suggested research gap text for slide 7:
-> Prior work shows PCM buffering under pulses and that the best filler fraction depends on the pulse. It is not known which PCM and melting point to use for warm-water-cooled data-center GPUs, or when a PCM layer beats plain copper under real, bursty workloads. We map that window and the best material and filler fraction, with a conductivity-model uncertainty band, using a verified open 2D enthalpy solver.
+> PCM buffering under pulsed loads, and phase-change slurry coolants under steady loads, are each well studied. For liquid-cooled data-center GPUs with bursty workloads, it is not known where latent heat helps at all: in a PCM layer in the heat path, in the coolant as a slurry, or nowhere, compared with copper and water at equal pumping power. We map when each option wins, with which material and melting point, using a verified open 2D enthalpy solver coupled to a coolant-channel model.
 
 Target venue: ITherm or THERMINIC (check the next deadlines), then an extended version in IEEE TCPMT.
 
