@@ -30,13 +30,9 @@ pure-PCM-rich composites fail for short pulses in tall layers.
 Fig. 11 (reduced OFF-time, t_on = 10 s assumed): our values in `data/benchmarks/singh2021/fig11_ours.csv`
 (`scripts/singh2021_fig11.py`). Best PCM fraction moves 0.5 -> 0.25 -> 0 (copper only) as OFF-time drops 100 -> 75 -> 50 %
 of t_off,h, for all three heights. This matches the paper's stated conclusion that copper alone is optimal at short OFF-times.
-Fig. 11 read by eye from the IEEE figure (about ±1 °C) into `data/benchmarks/singh2021/fig11_by_eye.csv` (48 points; the
-10 mm, 100 % OFF-time curves are the Fig. 9 values and are not repeated): mean |diff| 0.19 °C, max 0.84 °C (2.5 mm, 75 % OFF,
-phi 0.9). The legend's "AR 1:10" and "AR 2:5" labels appear swapped relative to Fig. 9 (the curves labelled 1:10 carry the
-2:5 values); we assign heights from the data, i.e. from the Fig. 9 match. Worth noting in the paper as an erratum-level
-remark, not a model issue.
+(The by-eye Fig. 11 reading, 48 points, mean 0.19 °C, is superseded by the digitized comparison above.)
 
-## Hoe et al. 2022 single-melt optimum — done 2026-12-17
+## Level 3c: closed-form optimum, Hoe et al. 2022 — done 2026-12-17
 Source: Hoe, Barako, Tamraparni, Zhang, Elwany, Felts, Shamberger, Appl. Therm. Eng. 209 (2022) 118235,
 doi:10.1016/j.applthermaleng.2022.118235, full text from NSF PAR 10344206. Cartesian, applied flux, minimise heated-face
 T at t' (their 3.3.1): metal fraction = min(rate limited (k_m − 2k_p)/(2(k_m − k_p)) [Eq. 17], volume limited
@@ -96,7 +92,7 @@ What-ifs on the measured power trace with the whole-trace fit (RT44HC datasheet 
 - 10 g / 30 g paraffin on the heat-sink node (UA 2 W/K assumed): −2.4 K / −2.9 K at best, only when T_m sits at the sink
   temperature (43–46 °C), not near the die temperature; < 0.5 K otherwise.
 
-## Level 3b: experiment, Oelkers et al. 2026 Zth dataset — done 2026-12-17 (qualitative agreement)
+## Level 3b: experiment, Oelkers et al. 2026 Zth dataset — done 2026-12-17 (one fitted melting parameter)
 Data: Zenodo doi:10.5281/zenodo.23852372 (local, not in git). Geometry and stack from Oelkers et al. ITherm 2025
 (doi:10.1109/ITherm55376.2025.11235688), see `docs/data-extraction-round4.md` §1. Case: `pcmsim.benchmarks.oelkers2026_*`;
 run `python scripts/validate_oelkers2026.py` (about 2 min, 7 workers); outputs `results/oelkers2026_*`.

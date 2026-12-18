@@ -23,3 +23,6 @@ paper/*.fdb_latexmk
 paper/*.synctex.gz
 !paper/main.pdf
 !paper/figs/*.pdf
+
+# office lock files
+.~lock.*#

@@ -5,7 +5,7 @@ Date: 2026-12-17. This is round 3, after `literature-review-ieee.md` (N1) and `l
 - [ABSTRACT]: the claim is in the abstract I retrieved.
 - [META]: the record exists and its DOI resolves, but I did not check the content.
 
-**Context from the coordinator.** With placeholder properties, a PCM layer placed in series loses to equal-volume copper by 5–60 K at cold-plate h (5×10⁴ W/m²K). It wins by a few K only at weak cooling (h ≈ 3×10³). So the question here is where latent storage can go without adding series resistance.
+**Context from the coordinator (early runs, placeholder properties; final datasheet results are in README).** With placeholder properties, a PCM layer placed in series loses to equal-volume copper by 5–60 K at cold-plate h (5×10⁴ W/m²K). It wins by a few K only at weak cooling (h ≈ 3×10³). So the question here is where latent storage can go without adding series resistance.
 
 ---
 
